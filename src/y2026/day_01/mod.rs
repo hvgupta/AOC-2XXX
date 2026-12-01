@@ -48,7 +48,6 @@ fn get_most_common_mult(items: &FileLineIterator) -> Result<u32, ()> {
         }
         most_common[smallest_idx as usize] = *key;
     }
-    println!("{:?}", most_common);
     Ok((most_common[0] as u32)*(most_common[1] as u32)*(most_common[2] as u32))
 }
 
@@ -86,7 +85,6 @@ fn get_least_common_mult(items: &FileLineIterator) -> Result<u32, ()> {
         }
         least_common[smallest_idx as usize] = *key;
     }
-    println!("{:?}", least_common);
     Ok((least_common[0] as u32)*(least_common[1] as u32)*(least_common[2] as u32))
 }
 
