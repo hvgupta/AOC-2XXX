@@ -4,7 +4,7 @@ use crate::utils::part_output;
 use std::cmp::max;
 
 pub fn run(part: u8) -> String {
-    let lines = FileLineIterator::new("src/day_03/input.txt").unwrap();
+    let lines = FileLineIterator::new("src/y2025/day_03/input.txt").unwrap();
 
     return match part {
         1 => part_output(run_part1, part, &lines),

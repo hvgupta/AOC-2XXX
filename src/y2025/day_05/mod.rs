@@ -45,7 +45,7 @@ fn get_inputs(file: &FileLineIterator) -> (Vec<(u64, u64)>, Vec<u64>) {
 }
 
 pub fn run(part: u8) -> String {
-    let lines = FileLineIterator::new("src/day_05/input.txt").unwrap();
+    let lines = FileLineIterator::new("src/y2025/day_05/input.txt").unwrap();
 
     let input = get_inputs(&lines);
 

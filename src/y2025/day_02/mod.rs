@@ -2,7 +2,7 @@ use crate::file_reader::FileLineIterator;
 use crate::utils::part_output;
 
 pub fn run(part: u8) -> String {
-    let lines = FileLineIterator::new("src/day_02/input.txt").unwrap();
+    let lines = FileLineIterator::new("src/y2025/day_02/input.txt").unwrap();
     let first_line = &lines.lines()[0];
 
     let ranges = first_line
@@ -42,7 +42,7 @@ fn count_num_repeats(start: &String, end: &String, repeats: usize) -> u64 {
             continue;
         }
 
-        let number_val = match number_str.parse::<u64>(){
+        let number_val = match number_str.parse::<u64>() {
             Ok(val) => val,
             Err(_) => continue,
         };
@@ -70,38 +70,38 @@ fn run_part1(ranges: &Vec<(String, String)>) -> Result<u64, ()> {
 fn is_invalid_id(num: u64) -> bool {
     let s = num.to_string();
     let len = s.len();
-    
+
     // Try all possible pattern lengths
-    for pattern_len in 1..=len/2 {
+    for pattern_len in 1..=len / 2 {
         if len % pattern_len != 0 {
             continue;
         }
-        
+
         let pattern = &s[0..pattern_len];
         let repeats = len / pattern_len;
-        
+
         // Check if whole string is pattern repeated
         if pattern.repeat(repeats) == s {
             return true;
         }
     }
-    
+
     false
 }
 
 fn run_part2(ranges: &Vec<(String, String)>) -> Result<u64, ()> {
     let mut sum: u64 = 0;
-    
+
     for (start_str, end_str) in ranges {
         let start: u64 = start_str.parse().unwrap();
         let end: u64 = end_str.parse().unwrap();
-        
+
         for num in start..=end {
             if is_invalid_id(num) {
                 sum += num;
             }
         }
     }
-    
+
     Ok(sum)
 }

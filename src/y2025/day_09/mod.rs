@@ -1,5 +1,4 @@
 mod polygon;
-// use polygon::{Neighbours, Coord2d};
 use crate::file_reader::FileLineIterator;
 use crate::utils::part_output;
 use polygon::{Coord2d, Dir, Edge};
@@ -145,7 +144,7 @@ fn run_part2(coords: &mut Vec<Coord2d>) -> Result<u64, ()> {
 }
 
 pub fn run(part: u8) -> String {
-    let lines = FileLineIterator::new("./src/day_09/input.txt").unwrap();
+    let lines = FileLineIterator::new("./src/y2025/day_09/input.txt").unwrap();
     let mut coords: Vec<Coord2d> = lines
         .lines()
         .iter()

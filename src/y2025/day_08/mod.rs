@@ -125,7 +125,7 @@ fn run_part1(
 }
 
 pub fn run(part: u8) -> String {
-    let lines = FileLineIterator::new("src/day_08/input.txt").unwrap();
+    let lines = FileLineIterator::new("src/y2025/day_08/input.txt").unwrap();
     let coords = lines
         .lines()
         .iter()

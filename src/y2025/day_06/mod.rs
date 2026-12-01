@@ -16,7 +16,7 @@ fn create_p1_table(lines: &FileLineIterator) -> Vec<Vec<String>> {
 }
 
 pub fn run(part: u8) -> String {
-    let lines = FileLineIterator::new("src/day_06/input.txt").unwrap();
+    let lines = FileLineIterator::new("src/y2025/day_06/input.txt").unwrap();
 
     return match part {
         1 => part_output(run_part1, part, &lines),

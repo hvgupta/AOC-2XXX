@@ -8,7 +8,7 @@ fn mod_format(num: i32) -> i32 {
 }
 
 pub fn run(part: u8) -> String {
-    let rotations = FileLineIterator::new("src/day_01/input.txt").unwrap();
+    let rotations = FileLineIterator::new("src/y2025/day_01/input.txt").unwrap();
 
     return match part {
         1 => part_output(run_part1, part, &rotations),
