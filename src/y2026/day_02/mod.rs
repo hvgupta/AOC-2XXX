@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::println;
 
 use crate::file_reader::FileLineIterator;
 use crate::utils::DaySolution;
@@ -52,16 +51,10 @@ impl DaySolution<u32, u32> for Solution {
         for chara in self.waypoint.chars() {
             *tracker.entry(chara).or_insert(0) += 1;
         }
-        println!("{:?}", tracker);
         let mut cur_idx = 0i32;
 
         loop {
             dist += (tracker[&char_at(waypoint, cur_idx as usize)] - 1) * 6;
-            println!(
-                "cur waypoint is {}, dist is {}",
-                char_at(waypoint, cur_idx as usize),
-                dist
-            );
             let prev_idx = cur_idx;
             cur_idx = (prev_idx + 5) % 6;
 

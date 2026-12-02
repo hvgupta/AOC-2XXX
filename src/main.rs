@@ -1,3 +1,5 @@
+use std::println;
+
 use axum::{Json, Router, response::IntoResponse, routing::get};
 use serde_json::json;
 
@@ -15,7 +17,10 @@ async fn main() {
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
     println!("Server started successfully at 0.0.0.0:3000");
-    axum::serve(listener, app).await.unwrap();
+    match axum::serve(listener, app).await {
+        Ok(()) => println!("something is in here"),
+        Err(err_msg) =>println!("THIS IS THE ERROR OMG: {:?}", err_msg)
+    };
 }
 
 async fn health() -> impl IntoResponse {
