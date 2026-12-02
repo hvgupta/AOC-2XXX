@@ -14,7 +14,7 @@ fn part_output<T, U: Debug>(
 
 pub trait DaySolution<Part1Output: Debug, Part2Output:Debug>: Sized {
 
-    fn new(lines: FileLineIterator) -> Self;
+    fn new(file: FileLineIterator) -> Self;
 
     fn part1(&self) -> Result<Part1Output, ()>;
     fn part2(&self) -> Result<Part2Output, ()>;
