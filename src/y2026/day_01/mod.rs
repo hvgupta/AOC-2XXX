@@ -1,90 +1,85 @@
 use std::collections::HashMap;
-use std::{println, vec};
+use std::vec;
 
 use crate::file_reader::FileLineIterator;
-use crate::utils::part_output;
+use crate::utils::DaySolution;
 
-pub fn run(part: u8) -> String {
-    let items = FileLineIterator::new("src/y2026/day_01/input.txt").unwrap();
-
-    return match part {
-        1 => part_output(get_most_common_mult, part, &items),
-        2 => part_output(get_least_common_mult, part, &items),
-        _ => "Bug lol".to_string(), // 2 =>
-    };
+pub struct Solution {
+    tracker: HashMap<u16, u16>,
 }
 
-fn get_most_common_mult(items: &FileLineIterator) -> Result<u32, ()> {
-    let mut tracker: HashMap<u16, u16> = HashMap::new();
-    for item in items.lines() {
-        let cur_item_id = item.parse::<u16>().unwrap();
-        *tracker.entry(cur_item_id).or_insert(0) += 1;
+impl DaySolution<u32, u32> for Solution {
+    fn new(items: FileLineIterator) -> Self {
+        let mut tracker: HashMap<u16, u16> = HashMap::new();
+        for item in items.lines() {
+            let cur_item_id = item.parse::<u16>().unwrap();
+            *tracker.entry(cur_item_id).or_insert(0) += 1;
+        }
+
+        Self { tracker }
     }
 
-    let mut most_common = vec![0, 0, 0];
-    for (key, val) in &tracker {
-        if most_common[0] == 0 {
-            most_common[0] = *key;
-            continue;
-        } else if most_common[1] == 0 {
-            most_common[1] = *key;
-            continue;
-        } else if most_common[2] == 0 {
-            most_common[2] = *key;
-            continue;
-        }
-        let smallest_idx: u16 = if tracker[&most_common[0]] < tracker[&most_common[1]]
-            && tracker[&most_common[0]] < tracker[&most_common[2]]
-        {
-            0
-        } else if tracker[&most_common[1]] < tracker[&most_common[2]] {
-            1
-        } else {
-            2
-        };
+    fn part1(&self) -> Result<u32, ()> {
+        let mut most_common = vec![0, 0, 0];
+        for (key, val) in &self.tracker {
+            if most_common[0] == 0 {
+                most_common[0] = *key;
+                continue;
+            } else if most_common[1] == 0 {
+                most_common[1] = *key;
+                continue;
+            } else if most_common[2] == 0 {
+                most_common[2] = *key;
+                continue;
+            }
+            let smallest_idx: u16 = if self.tracker[&most_common[0]] < self.tracker[&most_common[1]]
+                && self.tracker[&most_common[0]] < self.tracker[&most_common[2]]
+            {
+                0
+            } else if self.tracker[&most_common[1]] < self.tracker[&most_common[2]] {
+                1
+            } else {
+                2
+            };
 
-        if *val < tracker[&most_common[smallest_idx as usize]] {
-            continue;
+            if *val < self.tracker[&most_common[smallest_idx as usize]] {
+                continue;
+            }
+            most_common[smallest_idx as usize] = *key;
         }
-        most_common[smallest_idx as usize] = *key;
+
+        Ok((most_common[0] as u32) * (most_common[1] as u32) * (most_common[2] as u32))
     }
-    Ok((most_common[0] as u32)*(most_common[1] as u32)*(most_common[2] as u32))
+
+    fn part2(&self) -> Result<u32, ()> {
+        let mut least_common = vec![0, 0, 0];
+        for (key, val) in &self.tracker {
+            if least_common[0] == 0 {
+                least_common[0] = *key;
+                continue;
+            } else if least_common[1] == 0 {
+                least_common[1] = *key;
+                continue;
+            } else if least_common[2] == 0 {
+                least_common[2] = *key;
+                continue;
+            }
+            let smallest_idx: u16 = if self.tracker[&least_common[0]] > self.tracker[&least_common[1]]
+                && self.tracker[&least_common[0]] > self.tracker[&least_common[2]]
+            {
+                0
+            } else if self.tracker[&least_common[1]] > self.tracker[&least_common[2]] {
+                1
+            } else {
+                2
+            };
+
+            if *val > self.tracker[&least_common[smallest_idx as usize]] {
+                continue;
+            }
+            least_common[smallest_idx as usize] = *key;
+        }
+
+        Ok((least_common[0] as u32) * (least_common[1] as u32) * (least_common[2] as u32))
+    }
 }
-
-fn get_least_common_mult(items: &FileLineIterator) -> Result<u32, ()> {
-    let mut tracker: HashMap<u16, u16> = HashMap::new();
-    for item in items.lines() {
-        let cur_item_id = item.parse::<u16>().unwrap();
-        *tracker.entry(cur_item_id).or_insert(0) += 1;
-    }
-
-    let mut least_common = vec![0, 0, 0];
-    for (key, val) in &tracker {
-        if least_common[0] == 0 {
-            least_common[0] = *key;
-            continue;
-        } else if least_common[1] == 0 {
-            least_common[1] = *key;
-            continue;
-        } else if least_common[2] == 0 {
-            least_common[2] = *key;
-            continue;
-        }
-        let smallest_idx: u16 = if tracker[&least_common[0]] > tracker[&least_common[1]]
-            && tracker[&least_common[0]] > tracker[&least_common[2]]
-        {
-            0
-        } else if tracker[&least_common[1]] > tracker[&least_common[2]] {
-            1
-        } else {
-            2
-        };
-
-        if *val > tracker[&least_common[smallest_idx as usize]] {
-            continue;
-        }
-        least_common[smallest_idx as usize] = *key;
-    }
-    Ok((least_common[0] as u32)*(least_common[1] as u32)*(least_common[2] as u32))
-}
-

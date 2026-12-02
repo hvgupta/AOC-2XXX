@@ -1,10 +1,56 @@
-pub fn part_output<T, U: std::fmt::Debug>(
+use crate::file_reader::FileLineIterator;
+use std::fmt::Debug;
+
+fn part_output<T, U: Debug>(
     function: fn(&T) -> Result<U, ()>,
     part: u8,
     part_input: &T,
 ) -> String {
-    match function(&part_input) {
+    match function(part_input) {
         Ok(result) => format!("Part {}: {:?}", part, result),
         Err(_) => format!("Error in Part {}", part),
     }
+}
+
+pub trait DaySolution<Part1Output: Debug, Part2Output:Debug>: Sized {
+
+    fn new(lines: FileLineIterator) -> Self;
+
+    fn part1(&self) -> Result<Part1Output, ()>;
+    fn part2(&self) -> Result<Part2Output, ()>;
+
+    fn run(input_path: &str, part: u8) -> String {
+        let Ok(lines) = FileLineIterator::new(input_path) else {
+            return format!("Failed to read input at {}", input_path);
+        };
+
+        let solution = Self::new(lines);
+
+        match part {
+            1 => part_output(Self::part1, part, &solution),
+            2 => part_output(Self::part2, part, &solution),
+            _ => "Invalid part number".to_string(),
+        }
+    }
+}
+
+
+#[macro_export]
+macro_rules! register_year {
+    ($year:literal, { $( $day_str:literal => $mod_name:ident ),* $(,)? }) => {
+        $( mod $mod_name; )*
+
+        pub fn run_year(day_number: String, part: u8) -> String {
+            use $crate::utils::DaySolution;
+            match day_number.as_str() {
+                $(
+                    $day_str => {
+                        let path = format!("src/y{}/{}/input.txt", $year, stringify!($mod_name));
+                        $mod_name::Solution::run(&path, part)
+                    }
+                )*
+                _ => "some bug".to_string(),
+            }
+        }
+    };
 }

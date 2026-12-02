@@ -1,25 +1,13 @@
 mod polygon;
+
 use crate::file_reader::FileLineIterator;
-use crate::utils::part_output;
+use crate::utils::DaySolution;
 use polygon::{Coord2d, Dir, Edge};
 
 use std::cmp::{max, min};
 use std::collections::HashMap;
 
 type EdgeHash<'a> = HashMap<u32, Vec<Edge<'a>>>;
-
-fn run_part1(coords: &Vec<Coord2d>) -> Result<u64, ()> {
-    let mut max_area = 0u64;
-
-    for start_index in 0..coords.len() {
-        for end_index in (start_index + 1)..coords.len() {
-            let area = coords[start_index].calc_area(&coords[end_index]);
-            max_area = max(max_area, area);
-        }
-    }
-
-    Ok(max_area)
-}
 
 fn get_edge_hash<'a>(sorted_coords: &'a Vec<Coord2d>) -> (EdgeHash<'a>, EdgeHash<'a>) {
     let mut x_lookup: HashMap<u32, Vec<usize>> = HashMap::new();
@@ -96,6 +84,7 @@ fn is_rect_valid(
     let right_edge = Edge::new(&bottom_right_coord, &top_right_coord).unwrap();
 
     let check_for_intersections =
+
         |check_edge: &Edge, orth_lookup: &EdgeHash, key: u32, invalid_dir: Dir| -> bool {
             if let Some(orth_edges) = orth_lookup.get(&key) {
                 if check_edge.intersects_with_any_edges(orth_edges, invalid_dir) {
@@ -116,44 +105,62 @@ fn is_rect_valid(
     true
 }
 
-fn run_part2(coords: &mut Vec<Coord2d>) -> Result<u64, ()> {
-    let mut max_area: u64 = 0u64;
-
-    coords.sort();
-
-    let (orth_edges_for_x, orth_edges_for_y) = get_edge_hash(coords);
-
-    for start_index in 0..coords.len() {
-        for end_index in (start_index + 1)..coords.len() {
-            let start_coord = &coords[start_index];
-            let end_coord = &coords[end_index];
-            if Coord2d::new(1712,48652) == *start_coord && Coord2d::new(94985,50114) == *end_coord {
-                println!("checking out of the polygon")
-            }
-            if !is_rect_valid(start_coord, end_coord, &orth_edges_for_x, &orth_edges_for_y) {
-                continue;
-            }
-            if Coord2d::new(1712,48652) == *start_coord && Coord2d::new(94985,50114) == *end_coord {
-                println!("failed out of the polygon")
-            }
-            max_area = max(max_area, start_coord.calc_area(end_coord));
-        }
-    }
-
-    Ok(max_area)
+pub struct Solution {
+    coords: Vec<Coord2d>,
 }
 
-pub fn run(part: u8) -> String {
-    let lines = FileLineIterator::new("./src/y2025/day_09/input.txt").unwrap();
-    let mut coords: Vec<Coord2d> = lines
-        .lines()
-        .iter()
-        .map(|line| Coord2d::from_string(line))
-        .collect();
+impl DaySolution<u64, u64> for Solution {
+    fn new(lines: FileLineIterator) -> Self {
+        let mut coords: Vec<Coord2d> = lines
+            .lines()
+            .iter()
+            .map(|line| Coord2d::from_string(line))
+            .collect();
 
-    return match part {
-        1 => part_output(run_part1, 1, &coords),
-        2 => format!("Part 2: {:?}", run_part2(&mut coords).unwrap()),
-        _ => "Invalid part number, the parts are 1 and 2".to_string(),
-    };
+        coords.sort();
+
+        Self { coords }
+    }
+
+    fn part1(&self) -> Result<u64, ()> {
+        let mut max_area = 0u64;
+
+        for start_index in 0..self.coords.len() {
+            for end_index in (start_index + 1)..self.coords.len() {
+                let area = self.coords[start_index].calc_area(&self.coords[end_index]);
+                max_area = max(max_area, area);
+            }
+        }
+
+        Ok(max_area)
+    }
+
+    fn part2(&self) -> Result<u64, ()> {
+        let mut max_area: u64 = 0u64;
+
+        let (orth_edges_for_x, orth_edges_for_y) = get_edge_hash(&self.coords);
+
+        for start_index in 0..self.coords.len() {
+            for end_index in (start_index + 1)..self.coords.len() {
+                let start_coord = &self.coords[start_index];
+                let end_coord = &self.coords[end_index];
+                if Coord2d::new(1712, 48652) == *start_coord
+                    && Coord2d::new(94985, 50114) == *end_coord
+                {
+                    println!("checking out of the polygon")
+                }
+                if !is_rect_valid(start_coord, end_coord, &orth_edges_for_x, &orth_edges_for_y) {
+                    continue;
+                }
+                if Coord2d::new(1712, 48652) == *start_coord
+                    && Coord2d::new(94985, 50114) == *end_coord
+                {
+                    println!("failed out of the polygon")
+                }
+                max_area = max(max_area, start_coord.calc_area(end_coord));
+            }
+        }
+
+        Ok(max_area)
+    }
 }
