@@ -54,7 +54,9 @@ impl DaySolution<u32, u32> for Solution {
         let mut cur_idx = 0i32;
 
         loop {
-            dist += (tracker[&char_at(waypoint, cur_idx as usize)] - 1) * 6;
+            dist = ((dist as i32)
+                + (tracker[&char_at(waypoint, cur_idx as usize)] as i32 - 1i32) * 6i32)
+                as u32;
             let prev_idx = cur_idx;
             cur_idx = (prev_idx + 5) % 6;
 
