@@ -41,7 +41,7 @@ macro_rules! register_year {
         $( mod $mod_name; )*
 
         pub fn run_year(day_number: String, part: u8) -> String {
-            use $crate::utils::DaySolution;
+            use $crate::solver_traits::DaySolution;
             match day_number.as_str() {
                 $(
                     $day_str => {

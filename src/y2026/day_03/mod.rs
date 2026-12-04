@@ -1,40 +1,8 @@
 use std::collections::{HashMap, HashSet};
-use std::hash::Hash;
 
 use crate::file_reader::FileLineIterator;
-use crate::utils::DaySolution;
-
-#[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Debug)]
-struct Coord2d {
-    pub x: i32,
-    pub y: i32,
-}
-impl Coord2d {
-    pub fn new(x: i32, y: i32) -> Self {
-        Coord2d { x, y }
-    }
-
-    pub fn get_diag_first_coord(&self) -> Coord2d {
-        if self.x > self.y {
-            return Coord2d::new(self.x - self.y, 0);
-        }
-        Coord2d::new(0, self.y - self.x)
-    }
-
-    pub fn delta_distance(&self, other: &Coord2d) -> Coord2d {
-        let dx = self.x - other.x;
-        let dy = self.y - other.y;
-        Coord2d::new(dx, dy)
-    }
-
-    pub fn get_orth(&self) -> Coord2d {
-        Coord2d::new(self.y, -self.x)
-    }
-
-    pub fn add(&self, other: &Coord2d) -> Coord2d {
-        Coord2d::new(self.x + other.x, self.y + other.y)
-    }
-}
+use crate::solver_traits::DaySolution;
+use crate::library::Coord2d;
 
 /*
     lets say T = trees, n = width/legth of the area

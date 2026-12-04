@@ -1,19 +1,40 @@
 use std::ops::Range;
 
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+
+#[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Debug)]
 pub struct Coord2d {
-    pub x: u32,
-    pub y: u32,
+    pub x: i32,
+    pub y: i32,
 }
 impl Coord2d {
-    pub fn new(x: u32, y: u32) -> Self {
+    pub fn new(x: i32, y: i32) -> Self {
         Coord2d { x, y }
     }
 
+    pub fn get_diag_first_coord(&self) -> Coord2d {
+        if self.x > self.y {
+            return Coord2d::new(self.x - self.y, 0);
+        }
+        Coord2d::new(0, self.y - self.x)
+    }
+
+    pub fn delta_distance(&self, other: &Coord2d) -> Coord2d {
+        let dx = self.x - other.x;
+        let dy = self.y - other.y;
+        Coord2d::new(dx, dy)
+    }
+
+    pub fn get_orth(&self) -> Coord2d {
+        Coord2d::new(self.y, -self.x)
+    }
+
+    pub fn add(&self, other: &Coord2d) -> Coord2d {
+        Coord2d::new(self.x + other.x, self.y + other.y)
+    }
     pub fn from_string(coord_string: &String) -> Self {
         let mut splitted_string = coord_string.split(",");
-        let x: u32 = splitted_string.next().unwrap().parse().unwrap();
-        let y: u32 = splitted_string.next().unwrap().parse().unwrap();
+        let x = splitted_string.next().unwrap().parse().unwrap();
+        let y = splitted_string.next().unwrap().parse().unwrap();
         Coord2d::new(x, y)
     }
 
@@ -23,6 +44,7 @@ impl Coord2d {
         x_dist_mult * y_dist_mult
     }
 }
+
 
 #[derive(Clone, Copy)]
 pub enum Dir {
@@ -128,10 +150,10 @@ impl<'a> Edge<'a> {
         let x = v0.x;
         let y0 = v0.y;
         let y1 = v1.y;
-        let x_range = Edge::get_range(x0, x1, invalid_direction);
-        let y_range = Edge::get_range(y0, y1, invalid_direction);
+        let x_range = Edge::get_range(x0 as u32, x1 as u32, invalid_direction);
+        let y_range = Edge::get_range(y0 as u32, y1 as u32, invalid_direction);
 
-        x_range.contains(&x) && y_range.contains(&y)
+        x_range.contains(&(x as u32)) && y_range.contains(&(y as u32))
     }
 
     pub fn intersects_with_any_edges(

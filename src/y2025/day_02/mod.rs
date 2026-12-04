@@ -1,5 +1,5 @@
 use crate::file_reader::FileLineIterator;
-use crate::utils::DaySolution;
+use crate::solver_traits::DaySolution;
 
 pub struct Solution {
     ranges: Vec<(String, String)>,

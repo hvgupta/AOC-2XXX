@@ -1,8 +1,6 @@
-mod polygon;
-
 use crate::file_reader::FileLineIterator;
-use crate::utils::DaySolution;
-use polygon::{Coord2d, Dir, Edge};
+use crate::library::{Coord2d, Dir, Edge};
+use crate::solver_traits::DaySolution;
 
 use std::cmp::{max, min};
 use std::collections::HashMap;
@@ -14,8 +12,8 @@ fn get_edge_hash<'a>(sorted_coords: &'a Vec<Coord2d>) -> (EdgeHash<'a>, EdgeHash
     let mut y_lookup: HashMap<u32, Vec<usize>> = HashMap::new();
 
     for (coord_idx, coord) in sorted_coords.iter().enumerate() {
-        x_lookup.entry(coord.x).or_default().push(coord_idx);
-        y_lookup.entry(coord.y).or_default().push(coord_idx);
+        x_lookup.entry(coord.x as u32).or_default().push(coord_idx);
+        y_lookup.entry(coord.y as u32).or_default().push(coord_idx);
     }
 
     let populate_edge_hash = |orth_lookup: &HashMap<u32, Vec<usize>>,
@@ -48,11 +46,13 @@ fn get_edge_hash<'a>(sorted_coords: &'a Vec<Coord2d>) -> (EdgeHash<'a>, EdgeHash
         orth_edges
     };
 
-    let orth_edges_for_x =
-        populate_edge_hash(&y_lookup, &x_lookup, |coord: &Coord2d| -> u32 { coord.x });
+    let orth_edges_for_x = populate_edge_hash(&y_lookup, &x_lookup, |coord: &Coord2d| -> u32 {
+        coord.x as u32
+    });
 
-    let orth_edges_for_y =
-        populate_edge_hash(&x_lookup, &y_lookup, |coord: &Coord2d| -> u32 { coord.y });
+    let orth_edges_for_y = populate_edge_hash(&x_lookup, &y_lookup, |coord: &Coord2d| -> u32 {
+        coord.y as u32
+    });
 
     (orth_edges_for_x, orth_edges_for_y)
 }
@@ -84,7 +84,6 @@ fn is_rect_valid(
     let right_edge = Edge::new(&bottom_right_coord, &top_right_coord).unwrap();
 
     let check_for_intersections =
-
         |check_edge: &Edge, orth_lookup: &EdgeHash, key: u32, invalid_dir: Dir| -> bool {
             if let Some(orth_edges) = orth_lookup.get(&key) {
                 if check_edge.intersects_with_any_edges(orth_edges, invalid_dir) {
@@ -94,10 +93,10 @@ fn is_rect_valid(
             false
         };
 
-    if check_for_intersections(&left_edge, orth_edges_for_x, min_x, Dir::INCREASING)
-        || check_for_intersections(&top_edge, orth_edge_for_y, max_y, Dir::DECREASING)
-        || check_for_intersections(&right_edge, orth_edges_for_x, max_x, Dir::DECREASING)
-        || check_for_intersections(&bottom_edge, orth_edge_for_y, min_y, Dir::INCREASING)
+    if check_for_intersections(&left_edge, orth_edges_for_x, min_x as u32, Dir::INCREASING)
+        || check_for_intersections(&top_edge, orth_edge_for_y, max_y as u32, Dir::DECREASING)
+        || check_for_intersections(&right_edge, orth_edges_for_x, max_x as u32, Dir::DECREASING)
+        || check_for_intersections(&bottom_edge, orth_edge_for_y, min_y as u32, Dir::INCREASING)
     {
         return false;
     }

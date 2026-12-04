@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::vec;
 
 use crate::file_reader::FileLineIterator;
-use crate::utils::DaySolution;
+use crate::solver_traits::DaySolution;
 
 pub struct Solution {
     tracker: HashMap<u16, u16>,

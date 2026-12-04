@@ -1,5 +1,5 @@
 use crate::file_reader::FileLineIterator;
-use crate::utils::DaySolution;
+use crate::solver_traits::DaySolution;
 
 use std::collections::HashMap;
 use std::collections::HashSet;

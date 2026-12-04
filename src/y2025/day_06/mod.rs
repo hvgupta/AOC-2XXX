@@ -1,5 +1,5 @@
 use crate::file_reader::FileLineIterator;
-use crate::utils::DaySolution;
+use crate::solver_traits::DaySolution;
 
 fn create_p1_table(lines: &FileLineIterator) -> Vec<Vec<String>> {
     let mut table: Vec<Vec<String>> = Vec::new();

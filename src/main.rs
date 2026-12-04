@@ -4,8 +4,8 @@ use axum::{Json, Router, response::IntoResponse, routing::get};
 use serde_json::json;
 
 mod file_reader;
-mod utils;
-
+mod solver_traits;
+mod library;
 mod y2025;
 mod y2026;
 

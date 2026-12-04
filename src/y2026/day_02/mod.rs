@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::file_reader::FileLineIterator;
-use crate::utils::DaySolution;
+use crate::solver_traits::DaySolution;
 
 fn char_at(cur_str: &'static str, idx: usize) -> char {
     cur_str.chars().nth(idx).unwrap()
