@@ -1,13 +1,48 @@
-use std::collections::HashMap;
-
 use crate::file_reader::FileLineIterator;
-use crate::library::char_at;
 use crate::solver_traits::DaySolution;
 
 pub struct Solution {
     barcodes: Vec<String>,
 }
-impl Solution {}
+
+impl Solution {
+    fn min_period(barcode: &str) -> u32 {
+        let chars: Vec<char> = barcode.chars().collect();
+        let n = chars.len();
+        if n <= 1 {
+            return n as u32;
+        }
+
+        let mut l: usize = 0;
+        let mut r: usize = 1;
+        let mut change: usize = 1;
+        let mut assigned = chars.clone();
+
+        while r < n {
+            let char_l = assigned[l];
+            let char_r = chars[r];
+
+            if char_r != '?' {
+                if char_l != '?' && char_l != char_r {
+                    change += 1;
+                    l = 0;
+                    r = change;
+                    assigned.copy_from_slice(&chars);
+                    continue;
+                }
+                assigned[l] = char_r;
+                assigned[r] = char_r;
+            } else {
+                assigned[r] = char_l;
+            }
+
+            l += 1;
+            r += 1;
+        }
+
+        change as u32
+    }
+}
 
 impl DaySolution<u32, u32> for Solution {
     fn new(file: FileLineIterator) -> Self {
@@ -17,76 +52,17 @@ impl DaySolution<u32, u32> for Solution {
     }
 
     fn part1(&self) -> Result<u32, ()> {
-        let mut total_cost = 0u32;
-
-        for barcode in &self.barcodes {
-            let n = barcode.len();
-            let mut l: usize = 0;
-            let mut r: usize = 1;
-            let mut change: usize = 1;
-            let mut prev_assign: HashMap<usize, char> = HashMap::new();
-
-            while r < n {
-                let char_l = char_at(barcode, l);
-                let char_r = char_at(barcode, r);
-                if char_r != '?' {
-                    if (char_l != '?' && char_l != char_r)
-                        || prev_assign.get(&l).is_some_and(|&prev| prev != char_r)
-                    {
-                        change += 1;
-                        l = 0;
-                        r = change;
-                        prev_assign.clear();
-                        continue;
-                    }
-                } else if char_l != '?' {
-                    prev_assign.insert(r, char_l);
-                } else if let Some(&prev) = prev_assign.get(&l) {
-                    prev_assign.insert(r, prev);
-                }
-
-                l += 1;
-                r += 1;
-            }
-
-            total_cost += change as u32;
-        }
+        let total_cost = self
+            .barcodes
+            .iter()
+            .map(|barcode| Self::min_period(barcode))
+            .sum();
 
         Ok(total_cost)
     }
 
     fn part2(&self) -> Result<u32, ()> {
-        let barcode = self.barcodes.join("");
-
-        let n = barcode.len();
-        let mut l: usize = 0;
-        let mut r: usize = 1;
-        let mut change: u32 = 1;
-        let mut prev_assign: HashMap<usize, char> = HashMap::new();
-
-        while r < n {
-            let char_l = char_at(&barcode, l);
-            let char_r = char_at(&barcode, r);
-            if char_r != '?' {
-                if (char_l != '?' && char_l != char_r)
-                    || prev_assign.get(&l).is_some_and(|&prev| prev != char_r)
-                {
-                    change += 1;
-                    l = 0;
-                    r = change as usize;
-                    prev_assign.clear();
-                    continue;
-                }
-            } else if char_l != '?' {
-                prev_assign.insert(r, char_l);
-            } else if let Some(&prev) = prev_assign.get(&l) {
-                prev_assign.insert(r, prev);
-            }
-
-            l += 1;
-            r += 1;
-        }
-
-        Ok(change)
+        let combined = self.barcodes.join("");
+        Ok(Self::min_period(&combined))
     }
 }
