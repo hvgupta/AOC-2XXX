@@ -1,11 +1,8 @@
 use std::collections::HashMap;
 
 use crate::file_reader::FileLineIterator;
+use crate::library::char_at;
 use crate::solver_traits::DaySolution;
-
-fn char_at(cur_str: &'static str, idx: usize) -> char {
-    cur_str.chars().nth(idx).unwrap()
-}
 
 pub struct Solution {
     waypoint_id: HashMap<char, u32>,
@@ -55,13 +52,13 @@ impl DaySolution<u32, u32> for Solution {
 
         loop {
             dist = ((dist as i32)
-                + (tracker[&char_at(waypoint, cur_idx as usize)] as i32 - 1i32) * 6i32)
+                + (tracker[&char_at(&waypoint.to_string(), cur_idx as usize)] as i32 - 1i32) * 6i32)
                 as u32;
             let prev_idx = cur_idx;
             cur_idx = (prev_idx + 5) % 6;
 
             while prev_idx != cur_idx {
-                if tracker.contains_key(&char_at(waypoint, cur_idx as usize)) {
+                if tracker.contains_key(&char_at(&waypoint.to_string(), cur_idx as usize)) {
                     break;
                 }
                 cur_idx = (cur_idx + 5) % 6;

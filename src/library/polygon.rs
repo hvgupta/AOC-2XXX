@@ -1,6 +1,5 @@
 use std::ops::Range;
 
-
 #[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Debug)]
 pub struct Coord2d {
     pub x: i32,
