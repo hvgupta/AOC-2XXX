@@ -1,6 +1,4 @@
 use std::collections::{HashSet, VecDeque};
-use std::ops::Div;
-use std::format;
 
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
@@ -12,53 +10,53 @@ enum Operation {
     DivNum { div_num: u32 },
     ConvTo { from: u32, to: u32 },
     ToOct,
-    BKSP,
+    Bksp,
 }
+
 impl Operation {
-    fn new(input_string: &String) -> Option<Operation> {
-        if input_string == "[oct]" {
-            return Some(Self::ToOct);
-        } else if input_string == "[bksp]" {
-            return Some(Self::BKSP);
-        } else if let Some(idx) = input_string.find("->") {
+    fn parse(input: &str) -> Option<Self> {
+        match input {
+            "[oct]" => return Some(Self::ToOct),
+            "[bksp]" => return Some(Self::Bksp),
+            _ => {}
+        }
+
+        let inner = input.strip_prefix('[')?.strip_suffix(']')?;
+
+        if let Some((lhs, rhs)) = inner.split_once("->") {
             return Some(Self::ConvTo {
-                from: input_string[1..idx].parse::<u32>().ok()?,
-                to: input_string[idx + 2..input_string.len() - 1]
-                    .parse::<u32>()
-                    .ok()?,
+                from: lhs.parse().ok()?,
+                to: rhs.parse().ok()?,
             });
-        } else if let Some(idx) = input_string.find("/") {
+        }
+        if let Some((_, rhs)) = inner.split_once('/') {
             return Some(Self::DivNum {
-                div_num: input_string[idx + 1..input_string.len() - 1]
-                    .parse::<u32>()
-                    .ok()?,
+                div_num: rhs.parse().ok()?,
             });
-        } else if let Some(idx) = input_string.find("*") {
+        }
+        if let Some((_, rhs)) = inner.split_once('*') {
             return Some(Self::MultNum {
-                mult_num: input_string[idx + 1..input_string.len() - 1]
-                    .parse::<u32>()
-                    .ok()?,
+                mult_num: rhs.parse().ok()?,
             });
         }
 
         Some(Self::MultAdd {
-            multadd_num: input_string[1..input_string.len() - 1]
-                .parse::<u32>()
-                .ok()?,
+            multadd_num: inner.parse().ok()?,
         })
     }
 
     fn apply(&self, num: u32) -> u32 {
-        match self {
+        match *self {
             Self::MultAdd { multadd_num } => num * 10 + multadd_num,
             Self::MultNum { mult_num } => num * mult_num,
-            Self::DivNum { div_num } => num.div(div_num),
-            Self::ConvTo { from, to } => format!("{}", num)
-                .replace(&format!("{}", from), &format!("{}", to))
+            Self::DivNum { div_num } => num / div_num,
+            Self::ConvTo { from, to } => num
+                .to_string()
+                .replace(&from.to_string(), &to.to_string())
                 .parse()
                 .unwrap(),
-            Self::ToOct => format!("{:o}", num).parse().unwrap(),
-            Self::BKSP => num.div(10),
+            Self::ToOct => format!("{num:o}").parse().unwrap(),
+            Self::Bksp => num / 10,
         }
     }
 }
@@ -67,74 +65,49 @@ pub struct Solution {
     all_ops: Vec<Operation>,
 }
 
-impl DaySolution<u64, u64> for Solution {
-    fn new(file: FileLineIterator) -> Self {
-        let mut ops: Vec<Operation> = Vec::new();
-        let op_string = &file.lines()[0];
-        for op in op_string.split(" ") {
-            ops.push(Operation::new(&op.to_string()).unwrap());
+impl Solution {
+    fn bfs<F>(&self, mut allow_next: F) -> u64
+    where
+        F: FnMut(u32, u8) -> bool,
+    {
+        let mut seen = HashSet::new();
+        let mut queue = VecDeque::from([(0_u32, 0_u8)]);
+        let mut total_sum = 0_u64;
+
+        while let Some((cur_num, depth)) = queue.pop_front() {
+            if !seen.insert(cur_num) {
+                continue;
+            }
+            total_sum += u64::from(cur_num);
+
+            let next_depth = depth + 1;
+            for op in &self.all_ops {
+                let next_num = op.apply(cur_num);
+                if allow_next(next_num, next_depth) {
+                    queue.push_back((next_num, next_depth));
+                }
+            }
         }
 
-        Self { all_ops: ops }
+        total_sum
+    }
+}
+
+impl DaySolution<u64, u64> for Solution {
+    fn new(file: FileLineIterator) -> Self {
+        let all_ops = file.lines()[0]
+            .split_whitespace()
+            .map(|token| Operation::parse(token).unwrap())
+            .collect();
+
+        Self { all_ops }
     }
 
     fn part1(&self) -> Result<u64, ()> {
-        let mut seen: HashSet<u32> = HashSet::new();
-        let mut queue: VecDeque<(u32, u8)> = VecDeque::new();
-
-        let mut total_sum: u64 = 0;
-
-        queue.push_back((0, 0));
-        while !queue.is_empty() {
-            let Some((cur_num, depth)) = queue.pop_front() else {
-                return Err(());
-            };
-
-            if seen.contains(&cur_num) {
-                continue;
-            }
-            seen.insert(cur_num);
-            total_sum += cur_num as u64;
-
-            if depth == 3 {
-                continue;
-            }
-
-            for op in &self.all_ops {
-                queue.push_back((op.apply(cur_num), depth + 1));
-            }
-        }
-
-        Ok(total_sum)
+        Ok(self.bfs(|_, next_depth| next_depth <= 3))
     }
 
     fn part2(&self) -> Result<u64, ()> {
-        let mut seen: HashSet<u32> = HashSet::new();
-        let mut queue: VecDeque<u32> = VecDeque::new();
-
-        let mut total_sum: u64 = 0;
-
-        queue.push_back(0);
-        while !queue.is_empty() {
-            let Some(cur_num) = queue.pop_front() else {
-                return Err(());
-            };
-
-            if seen.contains(&cur_num) {
-                continue;
-            }
-            seen.insert(cur_num);
-            total_sum += cur_num as u64;
-
-            for op in &self.all_ops {
-                let new_num = op.apply(cur_num);
-                if new_num > 9999 {
-                    continue;
-                }
-                queue.push_back(new_num);
-            }
-        }
-
-        Ok(total_sum)
+        Ok(self.bfs(|next_num, _| next_num <= 9999))
     }
 }
