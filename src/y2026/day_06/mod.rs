@@ -8,6 +8,7 @@ pub struct Solution {
     connections: HashMap<u16, Vec<u16>>,
 }
 
+
 impl DaySolution<u16, (i16, i16)> for Solution {
     fn new(file: FileLineIterator) -> Self {
         let mut connections: HashMap<u16, Vec<u16>> = HashMap::new();

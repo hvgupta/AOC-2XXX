@@ -1,11 +1,11 @@
 use crate::file_reader::FileLineIterator;
-use crate::library::{Coord2d, Dir, Edge};
+use crate::library::{Coord2d, Dir, DirectedEdge};
 use crate::solver_traits::DaySolution;
 
 use std::cmp::{max, min};
 use std::collections::HashMap;
 
-type EdgeHash<'a> = HashMap<u32, Vec<Edge<'a>>>;
+type EdgeHash<'a> = HashMap<u32, Vec<DirectedEdge<'a>>>;
 
 fn get_edge_hash<'a>(sorted_coords: &'a Vec<Coord2d>) -> (EdgeHash<'a>, EdgeHash<'a>) {
     let mut x_lookup: HashMap<u32, Vec<usize>> = HashMap::new();
@@ -28,7 +28,7 @@ fn get_edge_hash<'a>(sorted_coords: &'a Vec<Coord2d>) -> (EdgeHash<'a>, EdgeHash
                 continue;
             }
             let local_edge =
-                Edge::new(&sorted_coords[cur_idxs[0]], &sorted_coords[cur_idxs[1]]).unwrap();
+                DirectedEdge::new(&sorted_coords[cur_idxs[0]], &sorted_coords[cur_idxs[1]]).unwrap();
 
             for &op_val in parrallel_lookup.keys() {
                 if op_val < get_parr_axis(&sorted_coords[cur_idxs[0]])
@@ -78,13 +78,13 @@ fn is_rect_valid(
     let top_right_coord = Coord2d::new(max_x, max_y);
     let bottom_right_coord = Coord2d::new(max_x, min_y);
 
-    let left_edge = Edge::new(&bottom_left_coord, &top_left_coord).unwrap();
-    let top_edge = Edge::new(&top_left_coord, &top_right_coord).unwrap();
-    let bottom_edge = Edge::new(&bottom_left_coord, &bottom_right_coord).unwrap();
-    let right_edge = Edge::new(&bottom_right_coord, &top_right_coord).unwrap();
+    let left_edge = DirectedEdge::new(&bottom_left_coord, &top_left_coord).unwrap();
+    let top_edge = DirectedEdge::new(&top_left_coord, &top_right_coord).unwrap();
+    let bottom_edge = DirectedEdge::new(&bottom_left_coord, &bottom_right_coord).unwrap();
+    let right_edge = DirectedEdge::new(&bottom_right_coord, &top_right_coord).unwrap();
 
     let check_for_intersections =
-        |check_edge: &Edge, orth_lookup: &EdgeHash, key: u32, invalid_dir: Dir| -> bool {
+        |check_edge: &DirectedEdge, orth_lookup: &EdgeHash, key: u32, invalid_dir: Dir| -> bool {
             if let Some(orth_edges) = orth_lookup.get(&key) {
                 if check_edge.intersects_with_any_edges(orth_edges, invalid_dir) {
                     return true;
