@@ -13,63 +13,92 @@ if ID is random numbers, then the computer will explode, the responsibility is w
 trait ID: Unsigned + PrimInt + Hash + Eq {}
 impl<T: Unsigned + PrimInt + Hash + Eq> ID for T {}
 
-fn laplacian_from_adjacency_map<T: ID>(
-    num_nodes: usize,
-    adjacency_map: HashMap<T, Vec<T>>,
-    id_to_location: &HashMap<T, usize>,
-) -> Result<DMatrix<f64>, &'static str> {
-    let mut laplacian: Vec<Vec<i32>> = vec![vec![0; num_nodes]; num_nodes];
+// fn laplacian_from_adjacency_map<T: ID>(
+//     num_nodes: usize,
+//     adjacency_map: HashMap<T, Vec<T>>,
+//     id_to_location: &HashMap<T, usize>,
+// ) -> Result<DMatrix<f64>, &'static str> {
+//     let mut laplacian: Vec<Vec<i32>> = vec![vec![0; num_nodes]; num_nodes];
 
-    for (node, neighbours) in &adjacency_map {
-        let Some(cur_node_location) = id_to_location.get(node) else {
-            return Err("The `adjacency_map` and `id_to_location` are not synchronized");
-        };
-        laplacian[*cur_node_location][*cur_node_location] = neighbours.len() as i32;
-        for neighbour in neighbours {
-            let Some(neighbour_location) = id_to_location.get(neighbour) else {
-                return Err("The `adjacency_map` and `id_to_location` are not synchronized");
-            };
-            laplacian[*cur_node_location][*neighbour_location] -= 1;
-        }
-    }
+//     for (node, neighbours) in &adjacency_map {
+//         let Some(cur_node_location) = id_to_location.get(node) else {
+//             return Err("The `adjacency_map` and `id_to_location` are not synchronized");
+//         };
+//         laplacian[*cur_node_location][*cur_node_location] = neighbours.len() as i32;
+//         for neighbour in neighbours {
+//             let Some(neighbour_location) = id_to_location.get(neighbour) else {
+//                 return Err("The `adjacency_map` and `id_to_location` are not synchronized");
+//             };
+//             laplacian[*cur_node_location][*neighbour_location] -= 1;
+//         }
+//     }
 
-    Ok(DMatrix::from_fn(num_nodes, num_nodes, |r, c| {
-        laplacian[r][c] as f64
-    }))
-}
+//     Ok(DMatrix::from_fn(num_nodes, num_nodes, |r, c| {
+//         laplacian[r][c] as f64
+//     }))
+// }
 
-fn get_second_third_eigen_vector<T: ID>(
-    num_nodes: usize,
-    adjacency_map: HashMap<T, Vec<T>>,
-    id_to_location: &HashMap<T, usize>,
-) -> Result<(Vec<f64>, Vec<f64>), &'static str> {
-    let laplacian = match laplacian_from_adjacency_map(num_nodes, adjacency_map, &id_to_location) {
-        Ok(val) => val,
-        Err(msg) => {
-            println!("{}", msg);
-            return Err(msg);
-        }
-    };
+// fn laplacian_of_template_square_grid(side_length: usize) -> Option<DMatrix<f64>> {
+//     let num_nodes = side_length * side_length;
 
-    let eigen = SymmetricEigen::new(laplacian);
-    let mut indices: Vec<usize> = (0..num_nodes).collect();
-    indices.sort_by(|&a, &b| eigen.eigenvalues[a].total_cmp(&eigen.eigenvalues[b]));
+//     let mut laplacian: Vec<Vec<i32>> = vec![vec![0; num_nodes]; num_nodes];
 
-    let v2: Vec<f64> = eigen
-        .eigenvectors
-        .column(indices[1])
-        .iter()
-        .copied()
-        .collect();
-    let v3: Vec<f64> = eigen
-        .eigenvectors
-        .column(indices[2])
-        .iter()
-        .copied()
-        .collect();
+//     for col_idx in 0..side_length {
+//         for row_idx in col_idx..side_length {
+//             if col_idx == row_idx {
+//                 let mut min_adj = 2i32;
+//                 if col_idx != 0 || col_idx != side_length - 1 {
+//                     min_adj += 1;
+//                 }
+//                 if row_idx != 0 || row_idx != side_length - 1 {
+//                     min_adj += 1;
+//                 }
+//                 laplacian[col_idx][row_idx] = min_adj;
+//             }
 
-    Ok((v2, v3))
-}
+            
+
+
+//         }
+//     }
+
+//     Some(DMatrix::from_fn(num_nodes, num_nodes, |r, c| {
+//         laplacian[r][c] as f64
+//     }))
+// }
+
+// fn get_second_third_eigen_vector<T: ID>(
+//     num_nodes: usize,
+//     adjacency_map: HashMap<T, Vec<T>>,
+//     id_to_location: &HashMap<T, usize>,
+// ) -> Result<(Vec<f64>, Vec<f64>), &'static str> {
+//     let laplacian = match laplacian_from_adjacency_map(num_nodes, adjacency_map, &id_to_location) {
+//         Ok(val) => val,
+//         Err(msg) => {
+//             println!("{}", msg);
+//             return Err(msg);
+//         }
+//     };
+
+//     let eigen = SymmetricEigen::new(laplacian);
+//     let mut indices: Vec<usize> = (0..num_nodes).collect();
+//     indices.sort_by(|&a, &b| eigen.eigenvalues[a].total_cmp(&eigen.eigenvalues[b]));
+
+//     let v2: Vec<f64> = eigen
+//         .eigenvectors
+//         .column(indices[1])
+//         .iter()
+//         .copied()
+//         .collect();
+//     let v3: Vec<f64> = eigen
+//         .eigenvectors
+//         .column(indices[2])
+//         .iter()
+//         .copied()
+//         .collect();
+
+//     Ok((v2, v3))
+// }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Debug)]
 pub struct Coord2d {
@@ -236,64 +265,64 @@ impl<'a> DirectedEdge<'a> {
     }
 }
 
-struct UndirectedEdgeWithoutCoord<ID> {
-    point1: ID,
-    point2: ID,
-    // maybe weight can be added later
-}
-impl<ID> UndirectedEdgeWithoutCoord<ID> {
-    fn new(point1: ID, point2: ID) -> UndirectedEdgeWithoutCoord<ID> {
-        Self { point1, point2 }
-    }
-}
+// struct UndirectedEdgeWithoutCoord<ID> {
+//     point1: ID,
+//     point2: ID,
+//     // maybe weight can be added later
+// }
+// impl<ID> UndirectedEdgeWithoutCoord<ID> {
+//     fn new(point1: ID, point2: ID) -> UndirectedEdgeWithoutCoord<ID> {
+//         Self { point1, point2 }
+//     }
+// }
 
-struct SquareGrid<T: ID> {
-    graph: Vec<Vec<T>>,
-    id_to_coord: HashMap<T, Coord2d>,
-    id_to_location: HashMap<T, usize>,
-}
-impl<T: ID> SquareGrid<T> {
-    fn from_undirected_edge(
-        edge_list: &Vec<UndirectedEdgeWithoutCoord<T>>,
-    ) -> Result<SquareGrid<T>, &'static str> {
-        let mut adjacency_map: HashMap<T, Vec<T>> = HashMap::new();
-        let mut nodes: HashSet<T> = HashSet::new();
-        for edge in edge_list {
-            nodes.insert(edge.point1);
-            nodes.insert(edge.point2);
+// struct SquareGrid<T: ID> {
+//     graph: Vec<Vec<T>>,
+//     id_to_coord: HashMap<T, Coord2d>,
+//     id_to_location: HashMap<T, usize>,
+// }
+// impl<T: ID> SquareGrid<T> {
+//     fn from_undirected_edge(
+//         edge_list: &Vec<UndirectedEdgeWithoutCoord<T>>,
+//     ) -> Result<SquareGrid<T>, &'static str> {
+//         let mut adjacency_map: HashMap<T, Vec<T>> = HashMap::new();
+//         let mut nodes: HashSet<T> = HashSet::new();
+//         for edge in edge_list {
+//             nodes.insert(edge.point1);
+//             nodes.insert(edge.point2);
 
-            adjacency_map
-                .entry(edge.point1)
-                .or_default()
-                .push(edge.point2);
+//             adjacency_map
+//                 .entry(edge.point1)
+//                 .or_default()
+//                 .push(edge.point2);
 
-            adjacency_map
-                .entry(edge.point2)
-                .or_default()
-                .push(edge.point1);
-        }
+//             adjacency_map
+//                 .entry(edge.point2)
+//                 .or_default()
+//                 .push(edge.point1);
+//         }
 
-        let id_to_location = nodes
-            .iter()
-            .enumerate()
-            .map(|(location, &node_id)| (node_id, location))
-            .collect::<HashMap<T, usize>>();
+//         let id_to_location = nodes
+//             .iter()
+//             .enumerate()
+//             .map(|(location, &node_id)| (node_id, location))
+//             .collect::<HashMap<T, usize>>();
 
-        let num_nodes = adjacency_map.len();
+//         let num_nodes = adjacency_map.len();
 
-        let (v2, v3) =
-            match get_second_third_eigen_vector(num_nodes, adjacency_map, &id_to_location) {
-                Ok((val2, val3)) => (val2, val3),
-                Err(msg) => {
-                    println!("{}", msg);
-                    return Err(msg);
-                }
-            };
+//         let (v2, v3) =
+//             match get_second_third_eigen_vector(num_nodes, adjacency_map, &id_to_location) {
+//                 Ok((val2, val3)) => (val2, val3),
+//                 Err(msg) => {
+//                     println!("{}", msg);
+//                     return Err(msg);
+//                 }
+//             };
 
-        Ok(Self {
-            graph: Vec::new(),
-            id_to_coord: HashMap::new(),
-            id_to_location,
-        })
-    }
-}
+//         Ok(Self {
+//             graph: Vec::new(),
+//             id_to_coord: HashMap::new(),
+//             id_to_location,
+//         })
+//     }
+// }
