@@ -1,17 +1,12 @@
-use nalgebra::{DMatrix, SymmetricEigen};
-use num::{PrimInt, Unsigned};
-use std::{
-    collections::{HashMap, HashSet},
-    hash::Hash,
-    ops::Range,
-    println, vec,
-};
+// use nalgebra::{DMatrix, SymmetricEigen};
+// use num::{PrimInt, Unsigned};
+use std::{hash::Hash, ops::Range};
 
 /*
 if ID is random numbers, then the computer will explode, the responsibility is with the user
 */
-trait ID: Unsigned + PrimInt + Hash + Eq {}
-impl<T: Unsigned + PrimInt + Hash + Eq> ID for T {}
+// trait ID: Unsigned + PrimInt + Hash + Eq {}
+// impl<T: Unsigned + PrimInt + Hash + Eq> ID for T {}
 
 // fn laplacian_from_adjacency_map<T: ID>(
 //     num_nodes: usize,
@@ -55,9 +50,6 @@ impl<T: Unsigned + PrimInt + Hash + Eq> ID for T {}
 //                 }
 //                 laplacian[col_idx][row_idx] = min_adj;
 //             }
-
-            
-
 
 //         }
 //     }

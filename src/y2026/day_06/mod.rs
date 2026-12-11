@@ -1,136 +1,197 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::{println, vec};
 
-use num::integer::Roots;
-
 use crate::file_reader::FileLineIterator;
+use crate::library::Coord2d;
 use crate::solver_traits::DaySolution;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Dir {
+    Right,
+    Down,
+}
 
 fn insert_edges(
     adjacency_map: &HashMap<u16, Vec<u16>>,
     corner: u16,
-    grid: &mut Vec<Vec<u16>>,
-    side_length: u16,
-) -> (HashSet<u16>, HashMap<u16, usize>, HashMap<u16, usize>) {
-    let mut edge_queue: VecDeque<(u16, (usize, usize), char)> = VecDeque::new();
-    let mut seen_edge: HashSet<u16> = HashSet::new();
+    grid: &mut [Vec<u16>],
+    side_length: usize,
+) -> HashSet<u16> {
+    let mut edge_queue = VecDeque::new();
+    let mut seen_edge = HashSet::new();
 
-    let mut col_lookup: HashMap<u16, usize> = HashMap::new();
-    let mut row_lookup: HashMap<u16, usize> = HashMap::new();
+    if side_length == 0 {
+        return seen_edge;
+    }
 
     seen_edge.insert(corner);
+    grid[0][0] = corner;
 
-    let mut cur = (0usize, 1usize);
-    let mut cur_dir = 'r';
-    for neighbour in adjacency_map.get(&corner).unwrap() {
-        edge_queue.push_back((*neighbour, cur, cur_dir));
-        cur = (1usize, 0usize);
-        cur_dir = 'd';
+    if let Some(neighbours) = adjacency_map.get(&corner) {
+        let initial_moves = [((0, 1), Dir::Right), ((1, 0), Dir::Down)];
+        for (&neighbour, (loc, dir)) in neighbours.iter().zip(initial_moves) {
+            edge_queue.push_back((neighbour, loc, dir));
+        }
     }
 
-    while !edge_queue.is_empty() {
-        let Some((edge_id, edge_loc, dir)) = edge_queue.pop_front() else {
-            println!("something has gone wrong");
+    let last_idx = side_length.saturating_sub(1);
+
+    while let Some((edge_id, (row, col), dir)) = edge_queue.pop_front() {
+        if row > last_idx || col > last_idx || grid[row][col] != 0 || !seen_edge.insert(edge_id) {
+            continue;
+        }
+
+        grid[row][col] = edge_id;
+
+        let Some(neighbours) = adjacency_map.get(&edge_id) else {
             continue;
         };
-        if seen_edge.contains(&edge_id) {
-            continue;
-        }
-        seen_edge.insert(edge_id);
-        grid[edge_loc.0][edge_loc.1] = edge_id;
-        col_lookup.insert(edge_id, edge_loc.1);
-        row_lookup.insert(edge_id, edge_loc.0);
 
-        for neighbour in adjacency_map.get(&edge_id).unwrap() {
-            let neighbour_adjacency = adjacency_map[neighbour].len();
-            if neighbour_adjacency == 4 {
+        for &neighbour in neighbours {
+            let is_interior = adjacency_map
+                .get(&neighbour)
+                .is_some_and(|adj| adj.len() == 4);
+
+            if is_interior || seen_edge.contains(&neighbour) {
                 continue;
             }
-            if seen_edge.contains(neighbour) {
-                continue;
-            }
-            if dir == 'r' {
-                if edge_loc.1 as u16 == side_length - 1 {
-                    edge_queue.push_back((*neighbour, (1usize, edge_loc.1), 'd'));
-                } else {
-                    edge_queue.push_back((*neighbour, (edge_loc.0, edge_loc.1 + 1), dir));
-                }
-            } else {
-                if edge_loc.0 as u16 == side_length - 1 {
-                    edge_queue.push_back((*neighbour, (edge_loc.0, 1usize), 'r'));
-                } else {
-                    edge_queue.push_back((*neighbour, (edge_loc.0 + 1, edge_loc.1), 'd'));
-                }
-            }
+
+            let next = match dir {
+                Dir::Right if col == last_idx => ((1, col), Dir::Down),
+                Dir::Right => ((row, col + 1), Dir::Right),
+                Dir::Down if row == last_idx => ((row, 1), Dir::Right),
+                Dir::Down => ((row + 1, col), Dir::Down),
+            };
+
+            edge_queue.push_back((neighbour, next.0, next.1));
         }
     }
 
-    (seen_edge, col_lookup, row_lookup)
+    seen_edge
 }
 
-fn spiral_insert_inner_nodes(
+fn fill_inner_rings(
     adjacency_map: &HashMap<u16, Vec<u16>>,
-    corner: u16,
-    grid: &mut Vec<Vec<u16>>,
-    side_length: u16,
-    seen_nodes: &mut HashSet<u16>,
+    grid: &mut [Vec<u16>],
+    side_length: usize,
+    seen: &mut HashSet<u16>,
 ) {
-    let mut node_queue: VecDeque<(u16, (usize, usize), char)> = VecDeque::new();
-    grid[1][1] = corner;
-
-    seen_nodes.insert(corner);
-    for neighbour in adjacency_map.get(&corner).unwrap() {
-        if seen_nodes.contains(neighbour) {
-            continue;
-        }
-        let Some(neighbour_adjacency_list) = adjacency_map.get(neighbour) else {
-            println!("something has gone very wrong");
-            continue;
-        };
-        if neighbour_adjacency_list.contains(&grid[0][2]) {
-            node_queue.push_back((*neighbour, (1usize, 2usize), 'r'));
-        } else {
-            node_queue.push_back((*neighbour, (2usize, 1usize), 'd'));
-        }
+    if side_length < 3 {
+        return;
     }
 
-    while !node_queue.is_empty() {
-        let Some((node_id, cur_loc, dir)) = node_queue.pop_front() else {
-            println!("Something has gone very wrong");
-            continue;
-        };
-        if seen_nodes.contains(&node_id) {
-            continue;
-        }
-        grid[cur_loc.0][cur_loc.1] = node_id;
-        seen_nodes.insert(node_id);
+    let max_offset = side_length / 2;
 
-        for neighbour in adjacency_map.get(&node_id).unwrap() {
-            if seen_nodes.contains(neighbour) {
+    for offset in 1..=max_offset {
+        let min_idx = offset;
+        let max_idx = side_length - 1 - offset;
+
+        if min_idx > max_idx {
+            break;
+        }
+
+        let outer_seen = seen.clone();
+
+        let top_parent = grid[min_idx - 1][min_idx];
+        let left_parent = grid[min_idx][min_idx - 1];
+
+        let Some(&corner) = adjacency_map[&top_parent]
+            .iter()
+            .find(|&id| !seen.contains(id) && adjacency_map[&left_parent].contains(id))
+        else {
+            break;
+        };
+
+        grid[min_idx][min_idx] = corner;
+        seen.insert(corner);
+
+        if min_idx == max_idx {
+            break;
+        }
+
+        let mut queue: VecDeque<(u16, (usize, usize), Dir)> = VecDeque::new();
+        let right_anchor = grid[min_idx - 1][min_idx + 1];
+
+        for &neighbour in &adjacency_map[&corner] {
+            if seen.contains(&neighbour) {
                 continue;
             }
-            
+            if adjacency_map[&neighbour].contains(&right_anchor) {
+                queue.push_back((neighbour, (min_idx, min_idx + 1), Dir::Right));
+            } else {
+                queue.push_back((neighbour, (min_idx + 1, min_idx), Dir::Down));
+            }
+        }
+
+        while let Some((node_id, (row, col), dir)) = queue.pop_front() {
+            if row < min_idx || row > max_idx || col < min_idx || col > max_idx {
+                continue;
+            }
+            if grid[row][col] != 0 || !seen.insert(node_id) {
+                continue;
+            }
+
+            grid[row][col] = node_id;
+
+            for &neighbour in &adjacency_map[&node_id] {
+                if seen.contains(&neighbour) {
+                    continue;
+                }
+
+                let on_current_ring = adjacency_map[&neighbour]
+                    .iter()
+                    .any(|n| outer_seen.contains(n));
+
+                if !on_current_ring {
+                    continue;
+                }
+
+                let next = match dir {
+                    Dir::Right if col == max_idx => {
+                        let next_row = row + 1;
+                        (next_row <= max_idx).then_some(((next_row, col), Dir::Down))
+                    }
+                    Dir::Right => {
+                        let next_col = col + 1;
+                        (next_col <= max_idx).then_some(((row, next_col), Dir::Right))
+                    }
+                    Dir::Down if row == max_idx => {
+                        let next_col = col + 1;
+                        (next_col <= max_idx).then_some(((row, next_col), Dir::Right))
+                    }
+                    Dir::Down => {
+                        let next_row = row + 1;
+                        (next_row <= max_idx).then_some(((next_row, col), Dir::Down))
+                    }
+                };
+
+                if let Some((next_pos, next_dir)) = next {
+                    if grid[next_pos.0][next_pos.1] == 0 {
+                        queue.push_back((neighbour, next_pos, next_dir));
+                    }
+                }
+            }
         }
     }
 }
 
 fn form_grid(adjacency_map: &HashMap<u16, Vec<u16>>) -> Vec<Vec<u16>> {
-    let corners = adjacency_map
+    let side_length = adjacency_map.len().isqrt();
+    let mut grid = vec![vec![0u16; side_length]; side_length];
+
+    let mut corners: Vec<u16> = adjacency_map
         .iter()
-        .filter(|(_, v)| v.len() == 2)
-        .map(|(&k, _)| k)
-        .collect::<Vec<u16>>();
+        .filter(|(_, adj)| adj.len() == 2)
+        .map(|(&id, _)| id)
+        .collect();
+    corners.sort_unstable();
 
-    let side_length = adjacency_map.len().sqrt();
-    println!("the side_length is {}", side_length);
+    let Some(&first_corner) = corners.first() else {
+        return grid;
+    };
 
-    let mut grid: Vec<Vec<u16>> = vec![vec![0; side_length]; side_length];
-    grid[0][0] = corners[0];
-
-    let (mut seen_nodes, col_lookup, row_lookup) =
-        insert_edges(&adjacency_map, corners[0], &mut grid, side_length as u16);
-
-    println!("{:?}", grid);
+    let mut seen = insert_edges(adjacency_map, first_corner, &mut grid, side_length);
+    fill_inner_rings(adjacency_map, &mut grid, side_length, &mut seen);
 
     grid
 }
@@ -139,7 +200,22 @@ pub struct Solution {
     connections: HashMap<u16, Vec<u16>>,
     grid: Vec<Vec<u16>>,
 }
-impl DaySolution<u16, (i16, i16)> for Solution {
+impl Solution {
+    fn get_logical_coord_to(&self, find_ids: HashSet<u16>) -> HashMap<u16, Coord2d> {
+        let mut id_to_logical_coord_map: HashMap<u16, Coord2d> = HashMap::new();
+        for (row_idx, col_ids) in self.grid.iter().enumerate() {
+            for (col_idx, id) in col_ids.iter().enumerate() {
+                if !find_ids.contains(id) {
+                    continue;
+                }
+                id_to_logical_coord_map.insert(*id, Coord2d::new(row_idx as i32, col_idx as i32));
+            }
+        }
+        id_to_logical_coord_map
+    }
+}
+
+impl DaySolution<u16, Coord2d> for Solution {
     fn new(file: FileLineIterator) -> Self {
         let mut connections: HashMap<u16, Vec<u16>> = HashMap::new();
         for line in file.lines() {
@@ -161,12 +237,9 @@ impl DaySolution<u16, (i16, i16)> for Solution {
             }
         }
 
-        form_grid(&connections);
+        let grid = form_grid(&connections);
 
-        Self {
-            connections,
-            grid: Vec::new(),
-        }
+        Self { connections, grid }
     }
 
     fn part1(&self) -> Result<u16, ()> {
@@ -213,27 +286,51 @@ impl DaySolution<u16, (i16, i16)> for Solution {
         Err(())
     }
 
-    fn part2(&self) -> Result<(i16, i16), ()> {
-        let point1 = (47i16, 30i16);
-        let point2 = (29i16, 59i16);
+    fn part2(&self) -> Result<Coord2d, ()> {
+        let interested_points_logical_coord =
+            self.get_logical_coord_to(HashSet::from([1, 2, 3, 2026]));
 
-        let mut point1_dydx_lookup: HashMap<u16, (i16, i16)> = HashMap::new();
-        point1_dydx_lookup.insert(1, (0, 0));
+        let real_p1 = Coord2d::new(47, 30);
+        let real_p2 = Coord2d::new(29, 59);
+        let real_p3 = Coord2d::new(56, 35);
 
-        let mut point2_dydx_lookup: HashMap<u16, (i16, i16)> = HashMap::new();
-        point2_dydx_lookup.insert(2, (0, 0));
+        let diff12 = interested_points_logical_coord[&1]
+            .delta_distance(&interested_points_logical_coord[&2]);
+        let diff13 = interested_points_logical_coord[&1]
+            .delta_distance(&interested_points_logical_coord[&3]);
+        let diff23 = interested_points_logical_coord[&2]
+            .delta_distance(&interested_points_logical_coord[&3]);
 
-        let mut queue: VecDeque<(u16, u16, i16, i16)> = VecDeque::new();
-        queue.push_back((1, 1, 0, 0));
-        queue.push_back((2, 1, 0, 0));
+        let d13_12 = diff13.delta_distance(&diff12);
+        let d23_13 = diff23.delta_distance(&diff13);
+        let d13_23 = diff13.delta_distance(&diff23);
+        let d23_12 = diff23.delta_distance(&diff12);
+        let d12_13 = diff12.delta_distance(&diff13);
 
-        while !queue.is_empty() {
-            let Some((cur_id, from_id, dx, dy)) = queue.pop_front() else {
-                println!("some error has happened");
-                continue;
-            };
-        }
+        let real_diff21 = real_p2.delta_distance(&real_p1);
+        let real_diff32 = real_p3.delta_distance(&real_p2);
+        let real_diff13 = real_p1.delta_distance(&real_p3);
 
-        Err(())
+        let d = diff12.x * d13_23.y + diff13.x * d23_12.y + diff23.x * d12_13.y;
+
+        let c12 = diff12.x * diff13.y - diff13.x * diff12.y;
+        let c23 = diff13.x * diff23.y - diff23.x * diff13.y;
+        let c31 = diff12.x * diff23.y - diff23.x * diff12.y;
+
+        let num_a11 = real_diff21.x * d13_12.y + real_diff32.x * d23_13.y;
+        let num_a12 = real_diff21.x * d12_13.x + real_diff32.x * d13_23.x;
+        let num_t1 = real_diff32.x * c12 + real_diff21.x * c23 + real_diff13.x * c31;
+
+        let num_a21 = real_diff21.y * d13_12.y + real_diff32.y * d23_13.y;
+        let num_a22 = real_diff21.y * d12_13.x + real_diff32.y * d13_23.x;
+        let num_t2 = real_diff32.y * c12 + real_diff21.y * c23 + real_diff13.y * c31;
+
+        let diff = interested_points_logical_coord[&1]
+            .delta_distance(&interested_points_logical_coord[&2026]);
+
+        Ok(Coord2d::new(
+            real_p1.x + (num_a11 * diff.x + num_a12 * diff.y + num_t1) / d,
+            real_p1.y + (num_a21 * diff.x + num_a22 * diff.y + num_t2) / d,
+        ))
     }
 }
