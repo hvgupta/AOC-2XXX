@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::file_reader::FileLineIterator;
-use crate::solver_traits::DaySolution;
 use crate::library::Coord2d;
+use crate::solver_traits::DaySolution;
 
 /*
     lets say T = trees, n = width/legth of the area
@@ -22,13 +22,11 @@ impl Solution {
                 if cur_coord.y <= prev_coord.y {
                     continue;
                 }
-                let change_orth = prev_coord
-                    .delta_distance(&cur_coord)
-                    .get_orth();
+                let change_orth = (*prev_coord - *cur_coord).get_orth();
                 if !self.global_seen.contains(&prev_coord.add(&change_orth)) {
                     continue;
                 }
-                if !self.global_seen.contains(&cur_coord.add(&change_orth)){
+                if !self.global_seen.contains(&cur_coord.add(&change_orth)) {
                     continue;
                 }
                 num_squares += 1;

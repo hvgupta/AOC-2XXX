@@ -1,6 +1,8 @@
 // use nalgebra::{DMatrix, SymmetricEigen};
 // use num::{PrimInt, Unsigned};
-use std::{hash::Hash, ops::Range};
+use std::{
+    hash::Hash, ops::{Add, Range, Sub},
+};
 
 /*
 if ID is random numbers, then the computer will explode, the responsibility is with the user
@@ -92,10 +94,30 @@ if ID is random numbers, then the computer will explode, the responsibility is w
 //     Ok((v2, v3))
 // }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Clone, Debug)]
+#[derive(PartialEq, Eq, PartialOrd, Ord, Hash, Copy, Clone, Debug)]
 pub struct Coord2d {
     pub x: i32,
     pub y: i32,
+}
+impl Add for Coord2d {
+    type Output = Self;
+
+    fn add(self, rhs: Self) -> Self::Output {
+        Self {
+            x: self.x + rhs.x,
+            y: self.y + rhs.y,
+        }
+    }
+}
+impl Sub for Coord2d {
+    type Output = Self;
+
+    fn sub(self, rhs: Self) -> Self::Output {
+        Self {
+            x: self.x - rhs.x,
+            y: self.y - rhs.y
+        }
+    }
 }
 impl Coord2d {
     pub fn new(x: i32, y: i32) -> Self {
@@ -107,12 +129,6 @@ impl Coord2d {
             return Coord2d::new(self.x - self.y, 0);
         }
         Coord2d::new(0, self.y - self.x)
-    }
-
-    pub fn delta_distance(&self, other: &Coord2d) -> Coord2d {
-        let dx = self.x - other.x;
-        let dy = self.y - other.y;
-        Coord2d::new(dx, dy)
     }
 
     pub fn get_orth(&self) -> Coord2d {

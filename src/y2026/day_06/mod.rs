@@ -294,22 +294,19 @@ impl DaySolution<u16, Coord2d> for Solution {
         let real_p2 = Coord2d::new(29, 59);
         let real_p3 = Coord2d::new(56, 35);
 
-        let diff12 = interested_points_logical_coord[&1]
-            .delta_distance(&interested_points_logical_coord[&2]);
-        let diff13 = interested_points_logical_coord[&1]
-            .delta_distance(&interested_points_logical_coord[&3]);
-        let diff23 = interested_points_logical_coord[&2]
-            .delta_distance(&interested_points_logical_coord[&3]);
+        let diff12 = interested_points_logical_coord[&1] - interested_points_logical_coord[&2];
+        let diff13 = interested_points_logical_coord[&1] - interested_points_logical_coord[&3];
+        let diff23 = interested_points_logical_coord[&2] - interested_points_logical_coord[&3];
 
-        let d13_12 = diff13.delta_distance(&diff12);
-        let d23_13 = diff23.delta_distance(&diff13);
-        let d13_23 = diff13.delta_distance(&diff23);
-        let d23_12 = diff23.delta_distance(&diff12);
-        let d12_13 = diff12.delta_distance(&diff13);
+        let d13_12 = diff13 - diff12;
+        let d23_13 = diff23 - diff13;
+        let d13_23 = diff13 - diff23;
+        let d23_12 = diff23 - diff12;
+        let d12_13 = diff12 - diff13;
 
-        let real_diff21 = real_p2.delta_distance(&real_p1);
-        let real_diff32 = real_p3.delta_distance(&real_p2);
-        let real_diff13 = real_p1.delta_distance(&real_p3);
+        let real_diff21 = real_p2 - real_p1;
+        let real_diff32 = real_p3 - real_p2;
+        let real_diff13 = real_p1 - real_p3;
 
         let d = diff12.x * d13_23.y + diff13.x * d23_12.y + diff23.x * d12_13.y;
 
@@ -325,8 +322,7 @@ impl DaySolution<u16, Coord2d> for Solution {
         let num_a22 = real_diff21.y * d12_13.x + real_diff32.y * d13_23.x;
         let num_t2 = real_diff32.y * c12 + real_diff21.y * c23 + real_diff13.y * c31;
 
-        let diff = interested_points_logical_coord[&1]
-            .delta_distance(&interested_points_logical_coord[&2026]);
+        let diff = interested_points_logical_coord[&1] - interested_points_logical_coord[&2026];
 
         Ok(Coord2d::new(
             real_p1.x + (num_a11 * diff.x + num_a12 * diff.y + num_t1) / d,
