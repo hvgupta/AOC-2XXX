@@ -1,7 +1,7 @@
 // use nalgebra::{DMatrix, SymmetricEigen};
 // use num::{PrimInt, Unsigned};
 use std::{
-    hash::Hash, ops::{Add, Range, Sub},
+    hash::Hash, ops::{Add, Div, Mul, Range, Sub},
 };
 
 /*
@@ -116,6 +116,25 @@ impl Sub for Coord2d {
         Self {
             x: self.x - rhs.x,
             y: self.y - rhs.y
+        }
+    }
+}
+impl Div<i32> for Coord2d {
+    type Output = Self;
+
+    fn div(self, rhs: i32) -> Self::Output {
+        Self {
+            x: self.x/rhs,
+            y: self.y/rhs
+        }
+    }
+}
+impl Mul<i32> for Coord2d {
+    type Output = Self;
+    fn mul(self, rhs: i32) -> Self::Output {
+        Self {
+            x: self.x*rhs,
+            y: self.y*rhs
         }
     }
 }
