@@ -9,6 +9,7 @@ dependencies = [
  "axum",
  "nalgebra",
  "num",
+ "num-traits",
  "serde_json",
  "tokio",
 ]
