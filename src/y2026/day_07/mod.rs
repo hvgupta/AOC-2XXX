@@ -163,6 +163,8 @@ impl DaySolution<Coord2d, u64> for Solution {
                     local_y[name_idx] = -2;
                 }
             }
+            matrix_x.push(local_x);
+            matrix_y.push(local_y);
         }
         let ConversionResult::Ok(mut rref_x) = RREF::new(matrix_x) else {
             println!("lol x");
