@@ -1,7 +1,7 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 
 use crate::file_reader::FileLineIterator;
-use crate::library::Coord2d;
+use crate::library::{ConversionResult, Coord2d, RREF};
 use crate::solver_traits::DaySolution;
 
 fn parse_coord_out(coord_string: String) -> Result<Coord2d, String> {
@@ -84,7 +84,7 @@ impl Location {
 }
 
 pub struct Solution {
-    name_to_rel_loc: Vec<Location>,
+    relray: Vec<Location>,
 }
 impl DaySolution<Coord2d, u64> for Solution {
     fn new(file: FileLineIterator) -> Self {
@@ -99,96 +99,91 @@ impl DaySolution<Coord2d, u64> for Solution {
             name_to_rel_loc.push(location);
         }
 
-        Self { name_to_rel_loc }
+        Self {
+            relray: name_to_rel_loc,
+        }
     }
 
     fn part1(&self) -> Result<Coord2d, ()> {
-        let mut name_to_coord: HashMap<String, Coord2d> = HashMap::new();
-        let mut later_queue: VecDeque<Location> = VecDeque::from(self.name_to_rel_loc.clone());
-        let mut cur_num = 0;
-        while let Some(rel_loc) = later_queue.pop_front()
-        && cur_num < 8000
-        {
-            println!("{:?}\n\t{:?}", rel_loc, name_to_coord);
-            cur_num += 1;
-            match rel_loc.get_at() {
+        let mut location_to_pos: HashMap<String, usize> = HashMap::new();
+
+        let mut next_idx = 0usize;
+        for loc in &self.relray {
+            if location_to_pos.contains_key(&loc.name) {
+                continue;
+            }
+            location_to_pos.insert(loc.get_name().clone(), next_idx);
+            next_idx += 1;
+        }
+        let num_locs = location_to_pos.len();
+
+        let mut matrix_x: Vec<Vec<i32>> = Vec::new();
+        let mut matrix_y: Vec<Vec<i32>> = Vec::new();
+
+        for location in &self.relray {
+            let mut local_x: Vec<i32> = vec![0; num_locs];
+            let mut local_y: Vec<i32> = vec![0; num_locs];
+            let Some(&name_idx) = location_to_pos.get(location.get_name()) else {
+                continue;
+            };
+            match location.get_at() {
                 At::Point { loc } => {
-                    name_to_coord.insert(rel_loc.get_name().to_owned(), loc.clone());
-                    println!("\tadded into point :)");
-                    continue;
+                    local_x[name_idx] = 1;
+                    local_x[num_locs - 1] = loc.x;
+
+                    local_y[name_idx] = 1;
+                    local_y[num_locs - 1] = loc.y;
                 }
                 At::AwayFrom { delta, from } => {
-                    if !name_to_coord.contains_key(from)
-                        && !name_to_coord.contains_key(rel_loc.get_name())
-                    {
-                        println!("\tnone of the info is there");
-                        later_queue.push_back(rel_loc);
+                    let Some(&from_idx) = location_to_pos.get(from) else {
                         continue;
-                    }
-                    if name_to_coord.contains_key(from)
-                        && name_to_coord.contains_key(rel_loc.get_name())
-                    {
-                        println!("\tall of the info is there");
-                        continue;
-                    }
+                    };
+                    local_x[name_idx] = 1;
+                    local_x[from_idx] = -1;
+                    local_x[num_locs - 1] = -delta.x;
 
-                    if name_to_coord.contains_key(from) {
-                        let Some(rel_coord) = name_to_coord.get(from) else {
-                            println!("something weird has happened in AwayFrom");
-                            return Err(());
-                        };
-                        name_to_coord
-                            .insert(rel_loc.get_name().to_owned(), (*rel_coord) + (*delta));
-                        println!("\tadded lhs into map");
-                    } else {
-                        let Some(cur_coord) = name_to_coord.get(rel_loc.get_name()) else {
-                            println!("something weird has happened in AwayFrom");
-                            return Err(());
-                        };
-                        name_to_coord.insert(from.to_owned(), (*cur_coord) - (*delta));
-                        println!("\tadded rhs into map")
-                    }
+                    local_y[name_idx] = 1;
+                    local_y[from_idx] = -1;
+                    local_y[num_locs - 1] = -delta.y;
                 }
                 At::Between { name1, name2 } => {
-                    let known_count = [name1, name2, rel_loc.get_name()]
-                        .iter()
-                        .filter(|&&k| name_to_coord.contains_key(k))
-                        .count();
-
-                    if known_count == 3 {
-                        println!("\tall of the info is there");
+                    let Some(&name1_idx) = location_to_pos.get(name1) else {
                         continue;
-                    }
-                    if known_count < 2 {
-                        println!("\tsome of the information is missing");
-                        later_queue.push_back(rel_loc);
-                        continue;
-                    }
-                    match (
-                        name_to_coord.get(name1),
-                        name_to_coord.get(name2),
-                        name_to_coord.get(rel_loc.get_name()),
-                    ) {
-                        (Some(&val1), Some(&val2), None) => {
-                            name_to_coord
-                                .insert(rel_loc.get_name().to_owned(), (val1 + val2) / 2i32);
-                            println!("\tadded the lhs into map");
-                        }
-                        (Some(&val1), None, Some(&val2)) => {
-                            name_to_coord.insert(name2.to_owned(), val2 * 2i32 - val1);
-                            println!("\tadded rhs.1 into map");
-                        }
-                        (None, Some(&val1), Some(&val2)) => {
-                            name_to_coord.insert(name1.to_owned(), val2 * 2i32 - val1);
-                            println!("\tadded rhs.0 into map");
-                        }
-                        _ => continue,
                     };
-                }
-            };
-        }
+                    let Some(&name2_idx) = location_to_pos.get(name2) else {
+                        continue;
+                    };
 
-        Ok(name_to_coord["SHOVEL"])
+                    local_x[name1_idx] = 1;
+                    local_x[name2_idx] = 1;
+                    local_x[name_idx] = -2;
+
+                    local_y[name1_idx] = 1;
+                    local_y[name2_idx] = 1;
+                    local_y[name_idx] = -2;
+                }
+            }
+        }
+        let ConversionResult::Ok(mut rref_x) = RREF::new(matrix_x) else {
+            println!("lol x");
+            return Err(());
+        };
+
+        let ConversionResult::Ok(mut rref_y) = RREF::new(matrix_y) else {
+            println!("lol y");
+            return Err(());
+        };
+
+        let (out_x, out_y) = (rref_x.run(), rref_y.run());
+
+        let Some(shovel_idx) = location_to_pos.get("SHOVEL") else {
+            return Err(());
+        };
+
+        Ok(Coord2d::new(
+            out_x.get(shovel_idx).unwrap_or(&-1f64).floor() as i32,
+            out_y.get(shovel_idx).unwrap_or(&-1f64).floor() as i32,
+        ))
     }
 
     fn part2(&self) -> Result<u64, ()> {
