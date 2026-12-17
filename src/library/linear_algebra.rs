@@ -143,7 +143,7 @@ impl RREF {
         });
         self.to_REF();
 
-        let mut RREF_result: HashMap<usize, f64> = HashMap::new();
+        let mut rref_result: HashMap<usize, f64> = HashMap::new();
 
         let (col_to_row, row_to_col) = self.get_col_to_row();
         let n = self.matrix.len();
@@ -163,9 +163,9 @@ impl RREF {
                 self.row_op(mult_val, row_idx, col_idx, row_of_cur_non_pivot);
             }
 
-            RREF_result.insert(pivot_col_idx, *self.matrix[row_idx].last().unwrap_or(&0.0));
+            rref_result.insert(pivot_col_idx, *self.matrix[row_idx].last().unwrap_or(&0.0));
         }
 
-        RREF_result
+        rref_result
     }
 }
