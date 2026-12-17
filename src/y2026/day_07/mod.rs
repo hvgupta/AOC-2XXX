@@ -106,9 +106,11 @@ impl DaySolution<Coord2d, u64> for Solution {
         let mut name_to_coord: HashMap<String, Coord2d> = HashMap::new();
         let mut later_queue: VecDeque<Location> = VecDeque::from(self.name_to_rel_loc.clone());
         let mut cur_num = 0;
-        while let Some(rel_loc) = later_queue.pop_front() && cur_num < 8000 {
+        while let Some(rel_loc) = later_queue.pop_front()
+        && cur_num < 8000
+        {
             println!("{:?}\n\t{:?}", rel_loc, name_to_coord);
-            cur_num+=1;
+            cur_num += 1;
             match rel_loc.get_at() {
                 At::Point { loc } => {
                     name_to_coord.insert(rel_loc.get_name().to_owned(), loc.clone());
@@ -148,17 +150,17 @@ impl DaySolution<Coord2d, u64> for Solution {
                     }
                 }
                 At::Between { name1, name2 } => {
-                    if name_to_coord.contains_key(name1)
-                        && name_to_coord.contains_key(name2)
-                        && name_to_coord.contains_key(rel_loc.get_name())
-                    {
+                    let known_count = [name1, name2, rel_loc.get_name()]
+                        .iter()
+                        .filter(|&&k| name_to_coord.contains_key(k))
+                        .count();
+
+                    if known_count == 3 {
                         println!("\tall of the info is there");
                         continue;
                     }
-                    if !(name_to_coord.contains_key(name1) ^ name_to_coord.contains_key(name2))
-                        || !name_to_coord.contains_key(rel_loc.get_name())
-                    {
-                        println!("\tnone of the info is there");
+                    if known_count < 2 {
+                        println!("\tsome of the information is missing");
                         later_queue.push_back(rel_loc);
                         continue;
                     }

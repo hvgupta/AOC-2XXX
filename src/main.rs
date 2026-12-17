@@ -46,6 +46,7 @@ fn main() {
             std::process::exit(1);
         }
     }
+
 }
 
 async fn run_api() {
