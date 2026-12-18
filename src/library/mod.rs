@@ -8,4 +8,4 @@ pub use polygon::DirectedEdge;
 
 pub use string_lib::char_at;
 
-pub use linear_algebra::{ConversionResult, RREF};
+pub use linear_algebra::{MatrixError, RREF};

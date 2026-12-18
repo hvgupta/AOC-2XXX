@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::file_reader::FileLineIterator;
-use crate::library::{ConversionResult, Coord2d, RREF};
+use crate::library::{Coord2d, RREF};
 use crate::solver_traits::DaySolution;
 
 fn parse_coord_out(coord_string: String) -> Result<Coord2d, String> {
@@ -121,30 +121,30 @@ impl DaySolution<Coord2d, u64> for Solution {
         let mut matrix_y: Vec<Vec<i32>> = Vec::new();
 
         for location in &self.relray {
-            let mut local_x: Vec<i32> = vec![0; num_locs];
-            let mut local_y: Vec<i32> = vec![0; num_locs];
+            let mut local_x: Vec<i32> = vec![0; num_locs + 1];
+            let mut local_y: Vec<i32> = vec![0; num_locs + 1];
             let Some(&name_idx) = location_to_pos.get(location.get_name()) else {
                 continue;
             };
             match location.get_at() {
                 At::Point { loc } => {
                     local_x[name_idx] = 1;
-                    local_x[num_locs - 1] = loc.x;
+                    local_x[num_locs] = loc.x;
 
                     local_y[name_idx] = 1;
-                    local_y[num_locs - 1] = loc.y;
+                    local_y[num_locs] = loc.y;
                 }
                 At::AwayFrom { delta, from } => {
                     let Some(&from_idx) = location_to_pos.get(from) else {
                         continue;
                     };
-                    local_x[name_idx] = 1;
-                    local_x[from_idx] = -1;
-                    local_x[num_locs - 1] = -delta.x;
+                    local_x[name_idx] = -1;
+                    local_x[from_idx] = 1;
+                    local_x[num_locs] = -delta.x;
 
-                    local_y[name_idx] = 1;
-                    local_y[from_idx] = -1;
-                    local_y[num_locs - 1] = -delta.y;
+                    local_y[name_idx] = -1;
+                    local_y[from_idx] = 1;
+                    local_y[num_locs] = -delta.y;
                 }
                 At::Between { name1, name2 } => {
                     let Some(&name1_idx) = location_to_pos.get(name1) else {
@@ -166,17 +166,31 @@ impl DaySolution<Coord2d, u64> for Solution {
             matrix_x.push(local_x);
             matrix_y.push(local_y);
         }
-        let ConversionResult::Ok(mut rref_x) = RREF::new(matrix_x) else {
-            println!("lol x");
-            return Err(());
+        // println!("{:?}", matrix_x);
+        // println!("{:?}", matrix_y);
+        let mut rref_x = match RREF::new(matrix_x) {
+            Ok(_rref) => _rref,
+            Err(err) => {
+                println!("rref of x has error {:?}", err);
+                return Err(());
+            }
+        };
+        let mut rref_y = match RREF::new(matrix_y) {
+            Ok(_rref) => _rref,
+            Err(err) => {
+                println!("rref of y has error {:?}", err);
+                return Err(());
+            }
         };
 
-        let ConversionResult::Ok(mut rref_y) = RREF::new(matrix_y) else {
-            println!("lol y");
+        let Some(out_x) = rref_x.run() else {
+            println!("the simplification didnt run properly for x");
             return Err(());
         };
-
-        let (out_x, out_y) = (rref_x.run(), rref_y.run());
+        let Some(out_y) = rref_y.run() else {
+            println!("the simplification didnt run properly for y");
+            return Err(());
+        };
 
         let Some(shovel_idx) = location_to_pos.get("SHOVEL") else {
             return Err(());
