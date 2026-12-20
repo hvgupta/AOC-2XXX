@@ -59,7 +59,8 @@ pub struct Solution {
 }
 
 impl DaySolution<u64, u64> for Solution {
-    fn new(lines: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(lines: FileLineIterator) -> Result<Self, ()> {
         let coords = lines
             .lines()
             .iter()
@@ -85,11 +86,11 @@ impl DaySolution<u64, u64> for Solution {
 
         let parent: Vec<u16> = (0..(coords.len() as u16)).collect();
 
-        Self {
+        Ok(Self {
             coords,
             distance_min_heap,
             parent,
-        }
+        })
     }
 
     fn part1(&self) -> Result<u64, ()> {

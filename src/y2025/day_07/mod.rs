@@ -86,8 +86,9 @@ pub struct Solution {
 }
 
 impl DaySolution<u32, u64> for Solution {
-    fn new(lines: FileLineIterator) -> Self {
-        Self { lines }
+    type Error = ();
+    fn new(lines: FileLineIterator) -> Result<Self, ()> {
+        Ok(Self { lines })
     }
 
     fn part1(&self) -> Result<u32, ()> {
@@ -108,7 +109,10 @@ impl DaySolution<u32, u64> for Solution {
 
     fn part2(&self) -> Result<u64, ()> {
         let mut index_timelines = HashMap::<u32, u64>::new();
-        index_timelines.insert(self.lines.lines().first().unwrap().find('S').unwrap() as u32, 1);
+        index_timelines.insert(
+            self.lines.lines().first().unwrap().find('S').unwrap() as u32,
+            1,
+        );
 
         for (line_index, line) in self.lines.lines().iter().enumerate().skip(1) {
             if line_index % 2 == 1 {

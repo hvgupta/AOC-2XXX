@@ -8,8 +8,8 @@ pub struct Solution {
 }
 
 impl DaySolution<usize, u64> for Solution {
-
-    fn new(file: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut ranges = Vec::<(u64, u64)>::new();
         let mut ingredients = Vec::<u64>::new();
 
@@ -47,10 +47,10 @@ impl DaySolution<usize, u64> for Solution {
 
         fresh_ingredients_list.push(current_range);
 
-        Self {
+        Ok(Self {
             fresh_ingredients_list,
             ingredients,
-        }
+        })
     }
 
     fn part1(&self) -> Result<usize, ()> {

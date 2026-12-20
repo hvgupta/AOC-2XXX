@@ -45,10 +45,11 @@ impl Solution {
 }
 
 impl DaySolution<u32, u32> for Solution {
-    fn new(file: FileLineIterator) -> Self {
-        Self {
+    type Error = ();
+    fn new(file: FileLineIterator) -> Result<Self, ()> {
+        Ok(Self {
             barcodes: file.lines().clone(),
-        }
+        })
     }
 
     fn part1(&self) -> Result<u32, ()> {

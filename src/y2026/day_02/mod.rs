@@ -10,8 +10,9 @@ pub struct Solution {
 }
 
 impl DaySolution<u32, u32> for Solution {
-    fn new(lines: FileLineIterator) -> Self {
-        Self {
+    type Error = ();
+    fn new(lines: FileLineIterator) -> Result<Self, ()> {
+        Ok(Self {
             waypoint_id: HashMap::from([
                 ('r', 0),
                 ('o', 1),
@@ -21,7 +22,7 @@ impl DaySolution<u32, u32> for Solution {
                 ('v', 5),
             ]),
             waypoint: lines.lines()[0].to_string(),
-        }
+        })
     }
 
     fn part1(&self) -> Result<u32, ()> {

@@ -94,13 +94,14 @@ impl Solution {
 }
 
 impl DaySolution<u64, u64> for Solution {
-    fn new(file: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(file: FileLineIterator) -> Result<Self, ()> {
         let all_ops = file.lines()[0]
             .split_whitespace()
             .map(|token| Operation::parse(token).unwrap())
             .collect();
 
-        Self { all_ops }
+        Ok(Self { all_ops })
     }
 
     fn part1(&self) -> Result<u64, ()> {

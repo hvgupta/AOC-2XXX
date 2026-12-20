@@ -13,8 +13,8 @@ fn part_output<T, U: Debug>(
 }
 
 pub trait DaySolution<Part1Output: Debug, Part2Output:Debug>: Sized {
-
-    fn new(file: FileLineIterator) -> Self;
+    type Error: std::fmt::Debug;
+    fn new(file: FileLineIterator) -> Result<Self, Self::Error>;
 
     fn part1(&self) -> Result<Part1Output, ()>;
     fn part2(&self) -> Result<Part2Output, ()>;
@@ -24,7 +24,13 @@ pub trait DaySolution<Part1Output: Debug, Part2Output:Debug>: Sized {
             return format!("Failed to read input at {}", input_path);
         };
 
-        let solution = Self::new(lines);
+        let solution = match Self::new(lines) {
+            Ok(_sol) => _sol,
+            Err(val) => {
+                println!("the error is {:?}", val);
+                return "".to_owned();
+            }
+        };
 
         match part {
             1 => part_output(Self::part1, part, &solution),

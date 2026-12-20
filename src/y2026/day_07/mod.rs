@@ -203,7 +203,8 @@ impl Solution {
     }
 }
 impl DaySolution<Coord2d, Coord2d> for Solution {
-    fn new(file: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut name_to_rel_loc: Vec<Location> = Vec::new();
 
         for line in file.lines() {
@@ -215,9 +216,9 @@ impl DaySolution<Coord2d, Coord2d> for Solution {
             name_to_rel_loc.push(location);
         }
 
-        Self {
+        Ok(Self {
             relray: name_to_rel_loc,
-        }
+        })
     }
 
     fn part1(&self) -> Result<Coord2d, ()> {

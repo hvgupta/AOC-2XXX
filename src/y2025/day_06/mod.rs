@@ -73,8 +73,9 @@ pub struct Solution {
 }
 
 impl DaySolution<u64, u64> for Solution {
-    fn new(lines: FileLineIterator) -> Self {
-        Self { lines }
+    type Error = ();
+    fn new(lines: FileLineIterator) -> Result<Self, ()> {
+        Ok(Self { lines })
     }
 
     fn part1(&self) -> Result<u64, ()> {

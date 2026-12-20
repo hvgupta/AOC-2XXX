@@ -12,8 +12,9 @@ pub struct Solution {
 }
 
 impl DaySolution<u32, u32> for Solution {
-    fn new(rotations: FileLineIterator) -> Self {
-        Self { rotations }
+    type Error = ();
+    fn new(rotations: FileLineIterator) -> Result<Solution, ()> {
+        Ok(Self { rotations })
     }
 
     fn part1(&self) -> Result<u32, ()> {

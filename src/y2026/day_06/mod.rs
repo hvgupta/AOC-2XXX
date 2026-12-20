@@ -216,7 +216,8 @@ impl Solution {
 }
 
 impl DaySolution<u16, Coord2d> for Solution {
-    fn new(file: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut connections: HashMap<u16, Vec<u16>> = HashMap::new();
         for line in file.lines() {
             let Some((lhs, rhs)) = line.split_once("-") else {
@@ -239,7 +240,7 @@ impl DaySolution<u16, Coord2d> for Solution {
 
         let grid = form_grid(&connections);
 
-        Self { connections, grid }
+        Ok(Self { connections, grid })
     }
 
     fn part1(&self) -> Result<u16, ()> {

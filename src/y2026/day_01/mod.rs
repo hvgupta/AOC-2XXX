@@ -9,14 +9,15 @@ pub struct Solution {
 }
 
 impl DaySolution<u32, u32> for Solution {
-    fn new(items: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(items: FileLineIterator) -> Result<Self, ()> {
         let mut tracker: HashMap<u16, u16> = HashMap::new();
         for item in items.lines() {
             let cur_item_id = item.parse::<u16>().unwrap();
             *tracker.entry(cur_item_id).or_insert(0) += 1;
         }
 
-        Self { tracker }
+        Ok(Self { tracker })
     }
 
     fn part1(&self) -> Result<u32, ()> {
@@ -64,7 +65,8 @@ impl DaySolution<u32, u32> for Solution {
                 least_common[2] = *key;
                 continue;
             }
-            let smallest_idx: u16 = if self.tracker[&least_common[0]] > self.tracker[&least_common[1]]
+            let smallest_idx: u16 = if self.tracker[&least_common[0]]
+                > self.tracker[&least_common[1]]
                 && self.tracker[&least_common[0]] > self.tracker[&least_common[2]]
             {
                 0

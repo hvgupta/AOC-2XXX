@@ -57,8 +57,9 @@ impl Solution {
 }
 
 impl DaySolution<u32, u32> for Solution {
-    fn new(lines: FileLineIterator) -> Self {
-        Self {
+    type Error = ();
+    fn new(lines: FileLineIterator) -> Result<Self, ()> {
+        Ok(Self {
             file: lines,
             dirs: [
                 (-1, -1),
@@ -70,7 +71,7 @@ impl DaySolution<u32, u32> for Solution {
                 (1, 0),
                 (1, 1),
             ],
-        }
+        })
     }
 
     fn part1(&self) -> Result<u32, ()> {

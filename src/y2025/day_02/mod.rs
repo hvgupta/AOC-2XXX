@@ -66,7 +66,8 @@ impl Solution {
 }
 
 impl DaySolution<u64, u64> for Solution {
-    fn new(lines: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(lines: FileLineIterator) -> Result<Self, ()> {
         let first_line = &lines.lines()[0];
         let ranges = first_line
             .split(',')
@@ -77,7 +78,7 @@ impl DaySolution<u64, u64> for Solution {
             })
             .collect();
 
-        Self { ranges }
+        Ok(Self { ranges })
     }
 
     fn part1(&self) -> Result<u64, ()> {

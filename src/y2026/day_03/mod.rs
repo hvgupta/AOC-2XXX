@@ -38,7 +38,8 @@ impl Solution {
 }
 
 impl DaySolution<u32, u32> for Solution {
-    fn new(file: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut global_seen: HashSet<Coord2d> = HashSet::new();
         let mut diag_coords: HashMap<Coord2d, Vec<Coord2d>> = HashMap::new();
         let mut tree_only_grid: Vec<Vec<Coord2d>> = Vec::new();
@@ -62,11 +63,11 @@ impl DaySolution<u32, u32> for Solution {
             tree_only_grid.push(local_tree_only);
         }
 
-        Self {
+        Ok(Self {
             tree_only_grid: tree_only_grid,
             global_seen: global_seen,
             diag_coords: diag_coords,
-        }
+        })
     }
     fn part1(&self) -> Result<u32, ()> {
         // O(n^2)

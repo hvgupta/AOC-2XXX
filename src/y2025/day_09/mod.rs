@@ -28,7 +28,8 @@ fn get_edge_hash<'a>(sorted_coords: &'a Vec<Coord2d>) -> (EdgeHash<'a>, EdgeHash
                 continue;
             }
             let local_edge =
-                DirectedEdge::new(&sorted_coords[cur_idxs[0]], &sorted_coords[cur_idxs[1]]).unwrap();
+                DirectedEdge::new(&sorted_coords[cur_idxs[0]], &sorted_coords[cur_idxs[1]])
+                    .unwrap();
 
             for &op_val in parrallel_lookup.keys() {
                 if op_val < get_parr_axis(&sorted_coords[cur_idxs[0]])
@@ -109,7 +110,8 @@ pub struct Solution {
 }
 
 impl DaySolution<u64, u64> for Solution {
-    fn new(lines: FileLineIterator) -> Self {
+    type Error = ();
+    fn new(lines: FileLineIterator) -> Result<Self, ()> {
         let mut coords: Vec<Coord2d> = lines
             .lines()
             .iter()
@@ -118,7 +120,7 @@ impl DaySolution<u64, u64> for Solution {
 
         coords.sort();
 
-        Self { coords }
+        Ok(Self { coords })
     }
 
     fn part1(&self) -> Result<u64, ()> {
