@@ -1,3 +1,5 @@
+use axum::Error;
+
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
 
@@ -74,11 +76,12 @@ pub struct Solution {
 
 impl DaySolution<u64, u64> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         Ok(Self { lines })
     }
 
-    fn part1(&self) -> Result<u64, ()> {
+    fn part1(&self) -> Result<u64, Error> {
         let mut hw_grand_total = 0;
         let table = create_p1_table(&self.lines);
 
@@ -99,7 +102,7 @@ impl DaySolution<u64, u64> for Solution {
         Ok(hw_grand_total)
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Error> {
         let mut hw_grand_total = 0;
         let table = create_p2_table(&self.lines);
 

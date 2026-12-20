@@ -1,6 +1,7 @@
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
 use std::cmp::max;
+use std::io::Error;
 
 pub struct Solution {
     lines: FileLineIterator,
@@ -40,11 +41,12 @@ impl Solution {
 
 impl DaySolution<u32, u64> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         Ok(Self { lines: lines })
     }
 
-    fn part1(&self) -> Result<u32, ()> {
+    fn part1(&self) -> Result<u32, Error> {
         let mut total_joltage: u32 = 0;
 
         for bank in self.lines.lines() {
@@ -68,7 +70,7 @@ impl DaySolution<u32, u64> for Solution {
         Ok(total_joltage)
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Error> {
         let mut total_joltage: u64 = 0;
 
         for bank in self.lines.lines() {

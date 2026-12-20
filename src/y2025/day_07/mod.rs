@@ -3,6 +3,7 @@ use crate::solver_traits::DaySolution;
 
 use std::collections::HashMap;
 use std::collections::HashSet;
+use std::io::Error;
 
 fn conv_line_splitter_index(line: &String) -> HashSet<u32> {
     let mut split_indices = HashSet::<u32>::new();
@@ -87,11 +88,12 @@ pub struct Solution {
 
 impl DaySolution<u32, u64> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         Ok(Self { lines })
     }
 
-    fn part1(&self) -> Result<u32, ()> {
+    fn part1(&self) -> Result<u32, Error> {
         let mut num_splits: u32 = 0;
 
         let mut cur_tachyons = initialization(self.lines.lines().first().unwrap());
@@ -107,7 +109,7 @@ impl DaySolution<u32, u64> for Solution {
         Ok(num_splits)
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Error> {
         let mut index_timelines = HashMap::<u32, u64>::new();
         index_timelines.insert(
             self.lines.lines().first().unwrap().find('S').unwrap() as u32,

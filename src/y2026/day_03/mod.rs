@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::io::Error;
 
 use crate::file_reader::FileLineIterator;
 use crate::library::Coord2d;
@@ -39,6 +40,7 @@ impl Solution {
 
 impl DaySolution<u32, u32> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut global_seen: HashSet<Coord2d> = HashSet::new();
         let mut diag_coords: HashMap<Coord2d, Vec<Coord2d>> = HashMap::new();
@@ -69,7 +71,7 @@ impl DaySolution<u32, u32> for Solution {
             diag_coords: diag_coords,
         })
     }
-    fn part1(&self) -> Result<u32, ()> {
+    fn part1(&self) -> Result<u32, Error> {
         // O(n^2)
         let mut num_squares = 0u32;
 
@@ -96,7 +98,7 @@ impl DaySolution<u32, u32> for Solution {
         Ok(num_squares)
     }
 
-    fn part2(&self) -> Result<u32, ()> {
+    fn part2(&self) -> Result<u32, Error> {
         let mut num_squares = self.part1().unwrap();
         for i in 0..self.tree_only_grid.len() {
             for j in 0..self.tree_only_grid[i].len() {

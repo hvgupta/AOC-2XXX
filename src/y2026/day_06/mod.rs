@@ -1,9 +1,25 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::{println, vec};
+use std::fmt;
 
 use crate::file_reader::FileLineIterator;
 use crate::library::Coord2d;
 use crate::solver_traits::DaySolution;
+#[derive(Debug)]
+enum Day06Error{
+    NotFound
+}
+
+impl fmt::Display for Day06Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Day06Error::NotFound => write!(f, "Middle not found"),
+        }
+    }
+}
+
+impl std::error::Error for Day06Error {}
+
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Dir {
@@ -217,6 +233,7 @@ impl Solution {
 
 impl DaySolution<u16, Coord2d> for Solution {
     type Error = ();
+    type PartError = Day06Error;
     fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut connections: HashMap<u16, Vec<u16>> = HashMap::new();
         for line in file.lines() {
@@ -243,7 +260,7 @@ impl DaySolution<u16, Coord2d> for Solution {
         Ok(Self { connections, grid })
     }
 
-    fn part1(&self) -> Result<u16, ()> {
+    fn part1(&self) -> Result<u16, Day06Error> {
         let corners = self
             .connections
             .iter()
@@ -284,10 +301,10 @@ impl DaySolution<u16, Coord2d> for Solution {
             }
         }
 
-        Err(())
+        Err(Day06Error::NotFound)
     }
 
-    fn part2(&self) -> Result<Coord2d, ()> {
+    fn part2(&self) -> Result<Coord2d, Day06Error> {
         let interested_points_logical_coord =
             self.get_logical_coord_to(HashSet::from([1, 2, 3, 2026]));
 

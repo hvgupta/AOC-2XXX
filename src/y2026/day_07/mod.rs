@@ -1,25 +1,46 @@
 use std::collections::HashMap;
+use std::fmt;
 
 use crate::file_reader::FileLineIterator;
 use crate::library::{Coord2d, RREF};
 use crate::solver_traits::DaySolution;
+use crate::y2026::day_07::Day07Error::LocNotFound;
 
-fn parse_coord_out(coord_string: String) -> Result<Coord2d, String> {
+#[derive(Debug)]
+enum Day07Error {
+    AtCoordNotFound,
+    UnparsableLHS,
+    UnparsableRHS,
+    NotSimplifyX,
+    NotSimplifyY,
+    RREFFail,
+    LocNotFound(&'static str),
+}
+impl fmt::Display for Day07Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Day07Error::AtCoordNotFound => write!(f, "coordinate not found for `at`"),
+            Day07Error::UnparsableLHS => write!(f, "lhs is not parsable"),
+            Day07Error::UnparsableRHS => write!(f, "rhs is not parsable"),
+            Day07Error::NotSimplifyY => write!(f, "the simplification didnt run properly for y"),
+            Day07Error::NotSimplifyX => write!(f, "the simplification didnt run properly for x"),
+            Day07Error::RREFFail => write!(f, "RREF failed"),
+            Day07Error::LocNotFound(loc) => write!(f, "location {} not found", loc),
+        }
+    }
+}
+impl std::error::Error for Day07Error {}
+
+fn parse_coord_out(coord_string: String) -> Result<Coord2d, Day07Error> {
     let Some((lhs, rhs)) = coord_string.split_once(",") else {
-        let error_msg = String::from("coordinate not found for `at`");
-        println!("{}", error_msg);
-        return Err(error_msg);
+        return Err(Day07Error::AtCoordNotFound);
     };
     let Ok(parsed_lhs) = lhs.parse::<i32>() else {
-        let error_msg = String::from("lhs is not parsable");
-        println!("{}", error_msg);
-        return Err(error_msg);
+        return Err(Day07Error::UnparsableLHS);
     };
 
     let Ok(parsed_rhs) = rhs.parse::<i32>() else {
-        let error_msg = String::from("rhs is not parsable");
-        println!("{}", error_msg);
-        return Err(error_msg);
+        return Err(Day07Error::UnparsableRHS);
     };
 
     Ok(Coord2d::new(parsed_lhs, parsed_rhs))
@@ -37,7 +58,7 @@ struct Location {
     at: At,
 }
 impl Location {
-    fn new(input_str: String) -> Result<Location, String> {
+    fn new(input_str: String) -> Result<Location, Day07Error> {
         let splitted_str = input_str.split(" ").collect::<Vec<&str>>();
         let name = splitted_str[0].to_owned();
         match splitted_str[2] {
@@ -86,8 +107,8 @@ impl Location {
 
 struct LocSolutions {
     location_to_pos: HashMap<String, usize>,
-    sol_x: Option<HashMap<usize, f64>>,
-    sol_y: Option<HashMap<usize, f64>>,
+    sol_x: HashMap<usize, f64>,
+    sol_y: HashMap<usize, f64>,
 }
 
 pub struct Solution {
@@ -119,7 +140,7 @@ impl Solution {
 
         location_to_pos
     }
-    fn sol_for_locs(&self) -> LocSolutions {
+    fn sol_for_locs(&self) -> Result<LocSolutions, Day07Error> {
         let location_to_pos: HashMap<String, usize> = self.build_location_map();
         let num_locs = location_to_pos.len();
 
@@ -176,34 +197,27 @@ impl Solution {
             Ok(_rref) => _rref,
             Err(err) => {
                 println!("rref of x has error {:?}", err);
-                return LocSolutions {
-                    location_to_pos,
-                    sol_x: None,
-                    sol_y: None,
-                };
+                return Err(Day07Error::RREFFail);
             }
         };
         let mut rref_y = match RREF::new(matrix_y) {
             Ok(_rref) => _rref,
             Err(err) => {
                 println!("rref of y has error {:?}", err);
-                return LocSolutions {
-                    location_to_pos,
-                    sol_x: None,
-                    sol_y: None,
-                };
+                return Err(Day07Error::RREFFail);
             }
         };
 
-        LocSolutions {
+        Ok(LocSolutions {
             location_to_pos,
-            sol_x: rref_x.run(),
-            sol_y: rref_y.run(),
-        }
+            sol_x: rref_x.run().ok_or(Day07Error::RREFFail)?,
+            sol_y: rref_y.run().ok_or(Day07Error::RREFFail)?,
+        })
     }
 }
 impl DaySolution<Coord2d, Coord2d> for Solution {
     type Error = ();
+    type PartError = Day07Error;
     fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut name_to_rel_loc: Vec<Location> = Vec::new();
 
@@ -221,25 +235,17 @@ impl DaySolution<Coord2d, Coord2d> for Solution {
         })
     }
 
-    fn part1(&self) -> Result<Coord2d, ()> {
-        let locsol = self.sol_for_locs();
-        let (out_x, out_y) = match (locsol.sol_x, locsol.sol_y) {
-            (Some(_x), Some(_y)) => (_x, _y),
-            (Some(_), None) => {
-                println!("the simplification didnt run properly for y");
-                return Err(());
-            }
-            (None, Some(_)) => {
-                println!("the simplification didnt run properly for x");
-                return Err(());
-            }
-            _ => {
-                return Err(());
+    fn part1(&self) -> Result<Coord2d, Day07Error> {
+        let locsol = match self.sol_for_locs() {
+            Ok(_loc_soc) => _loc_soc,
+            Err(err) => {
+                return Err(err);
             }
         };
+        let (out_x, out_y) = (locsol.sol_x, locsol.sol_y);
 
         let Some(shovel_idx) = locsol.location_to_pos.get("SHOVEL") else {
-            return Err(());
+            return Err(LocNotFound("SHOVEL"));
         };
 
         Ok(Coord2d::new(
@@ -248,25 +254,16 @@ impl DaySolution<Coord2d, Coord2d> for Solution {
         ))
     }
 
-    fn part2(&self) -> Result<Coord2d, ()> {
-        let locsol = self.sol_for_locs();
-        let (out_x, out_y) = match (locsol.sol_x, locsol.sol_y) {
-            (Some(_x), Some(_y)) => (_x, _y),
-            (Some(_), None) => {
-                println!("the simplification didnt run properly for y");
-                return Err(());
-            }
-            (None, Some(_)) => {
-                println!("the simplification didnt run properly for x");
-                return Err(());
-            }
-            _ => {
-                return Err(());
+    fn part2(&self) -> Result<Coord2d, Day07Error> {
+        let locsol = match self.sol_for_locs() {
+            Ok(_loc_soc) => _loc_soc,
+            Err(err) => {
+                return Err(err);
             }
         };
-
+        let (out_x, out_y) = (locsol.sol_x, locsol.sol_y);
         let Some(shovel_idx) = locsol.location_to_pos.get("X") else {
-            return Err(());
+            return Err(LocNotFound("X"));
         };
 
         Ok(Coord2d::new(

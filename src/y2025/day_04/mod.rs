@@ -1,3 +1,5 @@
+use std::io::Error;
+
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
 
@@ -58,6 +60,7 @@ impl Solution {
 
 impl DaySolution<u32, u32> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         Ok(Self {
             file: lines,
@@ -74,7 +77,7 @@ impl DaySolution<u32, u32> for Solution {
         })
     }
 
-    fn part1(&self) -> Result<u32, ()> {
+    fn part1(&self) -> Result<u32, Error> {
         let mut total_removable_rolls: u32 = 0;
 
         let grid = self.file.lines();
@@ -94,7 +97,7 @@ impl DaySolution<u32, u32> for Solution {
         Ok(total_removable_rolls)
     }
 
-    fn part2(&self) -> Result<u32, ()> {
+    fn part2(&self) -> Result<u32, Error> {
         let mut total_removable_rolls: u32 = 0;
 
         let mut grid = self.file.lines().clone();

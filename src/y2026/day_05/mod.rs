@@ -1,4 +1,5 @@
 use std::collections::{HashSet, VecDeque};
+use std::io::Error;
 
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
@@ -95,6 +96,7 @@ impl Solution {
 
 impl DaySolution<u64, u64> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(file: FileLineIterator) -> Result<Self, ()> {
         let all_ops = file.lines()[0]
             .split_whitespace()
@@ -104,11 +106,11 @@ impl DaySolution<u64, u64> for Solution {
         Ok(Self { all_ops })
     }
 
-    fn part1(&self) -> Result<u64, ()> {
+    fn part1(&self) -> Result<u64, Error> {
         Ok(self.bfs(|_, next_depth| next_depth <= 3))
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Error> {
         Ok(self.bfs(|next_num, _| next_num <= 9999))
     }
 }

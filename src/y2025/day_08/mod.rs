@@ -3,6 +3,21 @@ use crate::solver_traits::DaySolution;
 
 use std::cmp::{Ordering, Reverse};
 use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::error::Error;
+use std::fmt::{self, Display};
+
+#[derive(Debug)]
+enum Day8Error {
+    CouldNotFindLastEdge
+}
+impl Display for Day8Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Day8Error::CouldNotFindLastEdge => write!(f, "Could Not Find Last Edge"),
+        }
+    }
+}
+impl Error for Day8Error {}
 
 #[derive(Clone)]
 struct OrderedFloat(f32);
@@ -60,6 +75,7 @@ pub struct Solution {
 
 impl DaySolution<u64, u64> for Solution {
     type Error = ();
+    type PartError = Day8Error;
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         let coords = lines
             .lines()
@@ -93,7 +109,7 @@ impl DaySolution<u64, u64> for Solution {
         })
     }
 
-    fn part1(&self) -> Result<u64, ()> {
+    fn part1(&self) -> Result<u64, Day8Error> {
         let mut distance_min_heap = self.distance_min_heap.clone();
         let mut parent = self.parent.clone();
         let mut top_3_size_mult: u64 = 1;
@@ -130,7 +146,7 @@ impl DaySolution<u64, u64> for Solution {
         Ok(top_3_size_mult)
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Day8Error> {
         let mut distance_min_heap = self.distance_min_heap.clone();
         let mut parent = self.parent.clone();
 
@@ -161,7 +177,7 @@ impl DaySolution<u64, u64> for Solution {
         if let Some((i, j)) = last_edge {
             Ok((self.coords[i as usize].x as u64) * (self.coords[j as usize].x as u64))
         } else {
-            Err(())
+            Err(Day8Error::CouldNotFindLastEdge)
         }
     }
 }

@@ -1,3 +1,5 @@
+use std::io::Error;
+
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
 
@@ -46,13 +48,14 @@ impl Solution {
 
 impl DaySolution<u32, u32> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(file: FileLineIterator) -> Result<Self, ()> {
         Ok(Self {
             barcodes: file.lines().clone(),
         })
     }
 
-    fn part1(&self) -> Result<u32, ()> {
+    fn part1(&self) -> Result<u32, Error> {
         let total_cost = self
             .barcodes
             .iter()
@@ -62,7 +65,7 @@ impl DaySolution<u32, u32> for Solution {
         Ok(total_cost)
     }
 
-    fn part2(&self) -> Result<u32, ()> {
+    fn part2(&self) -> Result<u32, Error> {
         let combined = self.barcodes.join("");
         Ok(Self::min_period(&combined))
     }

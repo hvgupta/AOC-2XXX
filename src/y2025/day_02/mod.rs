@@ -1,3 +1,5 @@
+use std::io::Error;
+
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
 
@@ -67,6 +69,8 @@ impl Solution {
 
 impl DaySolution<u64, u64> for Solution {
     type Error = ();
+    type PartError = Error;
+
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         let first_line = &lines.lines()[0];
         let ranges = first_line
@@ -81,7 +85,7 @@ impl DaySolution<u64, u64> for Solution {
         Ok(Self { ranges })
     }
 
-    fn part1(&self) -> Result<u64, ()> {
+    fn part1(&self) -> Result<u64, Error> {
         let mut id_sum: u64 = 0;
 
         for (start, end) in &self.ranges {
@@ -90,7 +94,7 @@ impl DaySolution<u64, u64> for Solution {
         Ok(id_sum)
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Error> {
         let mut sum: u64 = 0;
 
         for (start_str, end_str) in &self.ranges {

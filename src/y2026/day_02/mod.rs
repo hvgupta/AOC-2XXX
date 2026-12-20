@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::io::Error;
 
 use crate::file_reader::FileLineIterator;
 use crate::library::char_at;
@@ -11,6 +12,7 @@ pub struct Solution {
 
 impl DaySolution<u32, u32> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         Ok(Self {
             waypoint_id: HashMap::from([
@@ -25,7 +27,7 @@ impl DaySolution<u32, u32> for Solution {
         })
     }
 
-    fn part1(&self) -> Result<u32, ()> {
+    fn part1(&self) -> Result<u32, Error> {
         let mut dist: u32 = 0;
         let mut prev_char: char = 'r';
         for chara in self.waypoint.chars() {
@@ -42,7 +44,7 @@ impl DaySolution<u32, u32> for Solution {
         Ok(dist)
     }
 
-    fn part2(&self) -> Result<u32, ()> {
+    fn part2(&self) -> Result<u32, Error> {
         let waypoint: &'static str = "roygbv";
         let mut dist: u32 = 6u32;
         let mut tracker: HashMap<char, u32> = HashMap::new();

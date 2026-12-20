@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::io::Error;
 use std::vec;
 
 use crate::file_reader::FileLineIterator;
@@ -10,6 +11,7 @@ pub struct Solution {
 
 impl DaySolution<u32, u32> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(items: FileLineIterator) -> Result<Self, ()> {
         let mut tracker: HashMap<u16, u16> = HashMap::new();
         for item in items.lines() {
@@ -20,7 +22,7 @@ impl DaySolution<u32, u32> for Solution {
         Ok(Self { tracker })
     }
 
-    fn part1(&self) -> Result<u32, ()> {
+    fn part1(&self) -> Result<u32, Error> {
         let mut most_common = vec![0, 0, 0];
         for (key, val) in &self.tracker {
             if most_common[0] == 0 {
@@ -52,7 +54,7 @@ impl DaySolution<u32, u32> for Solution {
         Ok((most_common[0] as u32) * (most_common[1] as u32) * (most_common[2] as u32))
     }
 
-    fn part2(&self) -> Result<u32, ()> {
+    fn part2(&self) -> Result<u32, Error> {
         let mut least_common = vec![0, 0, 0];
         for (key, val) in &self.tracker {
             if least_common[0] == 0 {

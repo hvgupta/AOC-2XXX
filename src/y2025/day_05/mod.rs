@@ -1,6 +1,7 @@
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
 use std::cmp::max;
+use std::io::Error;
 
 pub struct Solution {
     fresh_ingredients_list: Vec<(u64, u64)>,
@@ -9,6 +10,7 @@ pub struct Solution {
 
 impl DaySolution<usize, u64> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(file: FileLineIterator) -> Result<Self, ()> {
         let mut ranges = Vec::<(u64, u64)>::new();
         let mut ingredients = Vec::<u64>::new();
@@ -53,7 +55,7 @@ impl DaySolution<usize, u64> for Solution {
         })
     }
 
-    fn part1(&self) -> Result<usize, ()> {
+    fn part1(&self) -> Result<usize, Error> {
         let mut num_fresh_ingredients = 0;
         let mut l: usize = 0;
 
@@ -80,7 +82,7 @@ impl DaySolution<usize, u64> for Solution {
         Ok(num_fresh_ingredients)
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Error> {
         let mut total_covered = 0;
         for range in &self.fresh_ingredients_list {
             total_covered += range.1 - range.0 + 1;

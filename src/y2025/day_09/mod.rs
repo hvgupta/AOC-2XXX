@@ -4,6 +4,7 @@ use crate::solver_traits::DaySolution;
 
 use std::cmp::{max, min};
 use std::collections::HashMap;
+use std::io::Error;
 
 type EdgeHash<'a> = HashMap<u32, Vec<DirectedEdge<'a>>>;
 
@@ -111,6 +112,7 @@ pub struct Solution {
 
 impl DaySolution<u64, u64> for Solution {
     type Error = ();
+    type PartError = Error;
     fn new(lines: FileLineIterator) -> Result<Self, ()> {
         let mut coords: Vec<Coord2d> = lines
             .lines()
@@ -123,7 +125,7 @@ impl DaySolution<u64, u64> for Solution {
         Ok(Self { coords })
     }
 
-    fn part1(&self) -> Result<u64, ()> {
+    fn part1(&self) -> Result<u64, Error> {
         let mut max_area = 0u64;
 
         for start_index in 0..self.coords.len() {
@@ -136,7 +138,7 @@ impl DaySolution<u64, u64> for Solution {
         Ok(max_area)
     }
 
-    fn part2(&self) -> Result<u64, ()> {
+    fn part2(&self) -> Result<u64, Error> {
         let mut max_area: u64 = 0u64;
 
         let (orth_edges_for_x, orth_edges_for_y) = get_edge_hash(&self.coords);

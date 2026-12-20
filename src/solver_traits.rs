@@ -1,23 +1,25 @@
 use crate::file_reader::FileLineIterator;
-use std::fmt::Debug;
+use std::{error::Error, fmt::Debug};
 
-fn part_output<T, U: Debug>(
-    function: fn(&T) -> Result<U, ()>,
+fn part_output<T, U: Debug, E: Debug>(
+    function: fn(&T) -> Result<U, E>,
     part: u8,
     part_input: &T,
 ) -> String {
     match function(part_input) {
         Ok(result) => format!("Part {}: {:?}", part, result),
-        Err(_) => format!("Error in Part {}", part),
+        Err(msg) => format!("Error in Part {}: {:?}", part, msg),
     }
 }
 
-pub trait DaySolution<Part1Output: Debug, Part2Output:Debug>: Sized {
+pub trait DaySolution<Part1Output: Debug, Part2Output: Debug>: Sized {
     type Error: std::fmt::Debug;
+    type PartError: std::fmt::Debug + Error;
+
     fn new(file: FileLineIterator) -> Result<Self, Self::Error>;
 
-    fn part1(&self) -> Result<Part1Output, ()>;
-    fn part2(&self) -> Result<Part2Output, ()>;
+    fn part1(&self) -> Result<Part1Output, Self::PartError>;
+    fn part2(&self) -> Result<Part2Output, Self::PartError>;
 
     fn run(input_path: &str, part: u8) -> String {
         let Ok(lines) = FileLineIterator::new(input_path) else {
@@ -39,7 +41,6 @@ pub trait DaySolution<Part1Output: Debug, Part2Output:Debug>: Sized {
         }
     }
 }
-
 
 #[macro_export]
 macro_rules! register_year {
