@@ -1,3 +1,5 @@
+use std::io::Error;
+
 use crate::file_reader::FileLineIterator;
 use crate::solver_traits::DaySolution;
 
@@ -5,27 +7,47 @@ use crate::solver_traits::DaySolution;
     (-b + sqrt(b^2-4ac))/2a
 */
 
-fn get_same_as(cur_num: u16) -> (u16, u16) {
+fn get_same_as(cur_num: u64) -> u64 {
     let step = (-1f32 + ((1 + 8 * cur_num) as f32).sqrt()) / 2f32;
-    let start = step.floor() as u16;
+    let start = step.ceil() as u64;
 
-    (start, cur_num - (start * start + start) / 2)
+    (start * (start + 1)) / 2 - cur_num + start
 }
 
 pub struct Solution {
     seed: String,
     start: u16,
-    length: usize,
+    length: u16,
+}
+impl Solution {
+    fn sol(&self, start: u64) -> Result<String, Error> {
+        let mut cur_range: Vec<u64> = (start..(start + (self.length as u64))).collect();
+        let seed_length = self.seed.len() as u64;
+
+        for range_idx in 0..(self.length as usize) {
+            let mut cur_val = cur_range[range_idx];
+            while cur_val > seed_length {
+                cur_val = get_same_as(cur_val - seed_length);
+            }
+            cur_range[range_idx] = cur_val;
+        }
+
+        Ok(cur_range
+            .iter()
+            .map(|&idx| self.seed.as_bytes()[(idx - 1) as usize] as char)
+            .collect())
+    }
 }
 impl DaySolution<String, String> for Solution {
     type Error = String;
+    type PartError = Error;
     fn new(file: FileLineIterator) -> Result<Solution, String> {
         let lines = file.lines();
 
         let seed = lines
             .get(0)
-            .and_then(|l| l.strip_prefix("Seeds: "))
-            .ok_or_else(|| "Missing or invalid 'Seeds: ' line".to_string())?
+            .and_then(|l| l.strip_prefix("Seed: "))
+            .ok_or_else(|| "Missing or invalid 'Seed: ' line".to_string())?
             .to_owned();
 
         let start = lines
@@ -39,7 +61,7 @@ impl DaySolution<String, String> for Solution {
             .get(2)
             .and_then(|l| l.strip_prefix("Password length: "))
             .ok_or_else(|| "Missing 'Password length: ' line".to_string())?
-            .parse::<usize>()
+            .parse::<u16>()
             .map_err(|e| format!("Invalid Password length: {}", e))?;
 
         Ok(Self {
@@ -49,33 +71,11 @@ impl DaySolution<String, String> for Solution {
         })
     }
 
-    fn part1(&self) -> Result<String, String> {
-        let target_len = self.length as usize;
-        let mut valid_until = 0usize;
-        let mut password = String::with_capacity(target_len);
-        let seed_bytes = self.seed.as_bytes();
-        let mut seed_idx = 0usize;
-
-        let mut cur_num = self.start;
-
-        while password.len() < target_len {
-            if password.len() <= valid_until {
-                let &ch = seed_bytes
-                    .get(seed_idx)
-                    .ok_or_else(|| "seed accessed out of idx".to_string())?;
-                password.push(ch as char);
-                seed_idx += 1;
-            } else {
-                let (step, offset) =
-                    get_same_as(((cur_num as i16) - (self.seed.len() as i16)) as u16);
-                
-            }
-        }
-
-        Ok("".to_owned())
+    fn part1(&self) -> Result<String, Error> {
+        self.sol(self.start as u64)
     }
 
-    fn part2(&self) -> Result<String, ()> {
-        Ok("".to_owned())
+    fn part2(&self) -> Result<String, Error> {
+        self.sol(self.start as u64 + 100000000000000)
     }
 }

@@ -6,7 +6,7 @@ use crate::file_reader::FileLineIterator;
 use crate::library::Coord2d;
 use crate::solver_traits::DaySolution;
 #[derive(Debug)]
-enum Day06Error{
+pub enum Day06Error{
     NotFound
 }
 

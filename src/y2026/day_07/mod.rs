@@ -7,12 +7,12 @@ use crate::solver_traits::DaySolution;
 use crate::y2026::day_07::Day07Error::LocNotFound;
 
 #[derive(Debug)]
-enum Day07Error {
+pub enum Day07Error {
     AtCoordNotFound,
     UnparsableLHS,
     UnparsableRHS,
-    NotSimplifyX,
-    NotSimplifyY,
+    // NotSimplifyX,
+    // NotSimplifyY,
     RREFFail,
     LocNotFound(&'static str),
 }
@@ -22,8 +22,8 @@ impl fmt::Display for Day07Error {
             Day07Error::AtCoordNotFound => write!(f, "coordinate not found for `at`"),
             Day07Error::UnparsableLHS => write!(f, "lhs is not parsable"),
             Day07Error::UnparsableRHS => write!(f, "rhs is not parsable"),
-            Day07Error::NotSimplifyY => write!(f, "the simplification didnt run properly for y"),
-            Day07Error::NotSimplifyX => write!(f, "the simplification didnt run properly for x"),
+            // Day07Error::NotSimplifyY => write!(f, "the simplification didnt run properly for y"),
+            // Day07Error::NotSimplifyX => write!(f, "the simplification didnt run properly for x"),
             Day07Error::RREFFail => write!(f, "RREF failed"),
             Day07Error::LocNotFound(loc) => write!(f, "location {} not found", loc),
         }

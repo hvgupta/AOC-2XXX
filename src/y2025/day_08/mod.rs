@@ -7,7 +7,7 @@ use std::error::Error;
 use std::fmt::{self, Display};
 
 #[derive(Debug)]
-enum Day8Error {
+pub enum Day8Error {
     CouldNotFindLastEdge
 }
 impl Display for Day8Error {

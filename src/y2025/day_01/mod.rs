@@ -11,7 +11,7 @@ fn mod_format(num: i32) -> i32 {
     ((num % LOCK_MOD) + LOCK_MOD) % LOCK_MOD
 }
 #[derive(Debug)]
-enum Day1Error {
+pub enum Day1Error {
     NotLorR,
 }
 impl Display for Day1Error {
